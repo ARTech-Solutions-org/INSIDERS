@@ -1209,7 +1209,7 @@ export default function EventDetails() {
               </CardHeader>
               <CardContent className="space-y-4">
                 {(() => {
-                  const totalAssigned = event.assignments?.filter((a: any) => !['pending', 'applied', 'rejected'].includes(a.status)).length || 0;
+                  const totalAssigned = event.assignments?.filter((a: any) => ['assigned', 'accepted', 'checked_in', 'completed', 'no_show'].includes(a.status)).length || 0;
                   const checkedInCount = event.assignments?.filter((a: any) => ["checked_in", "completed"].includes(a.status)).length || 0;
                   const pendingApplicantsCount = event.assignments?.filter((a: any) => a.status === 'applied').length || 0;
                   const canceledCount = event.assignments?.filter((a: any) => a.status === "cancelled").length || 0;
@@ -1484,7 +1484,7 @@ export default function EventDetails() {
                 <div className="flex flex-col gap-1">
                   <span className="flex items-center gap-2">
                     <Users className="w-5 h-5 text-primary" />
-                    Assigned Staff ({event.assignments?.filter((a: any) => ((a.status !== 'pending' && a.status !== 'applied') && a.status !== 'rejected') && (selectedTeamId === null ? true : a.eventTeamId === selectedTeamId)).length || 0})
+                    Assigned Staff ({event.assignments?.filter((a: any) => ['assigned', 'accepted', 'checked_in', 'completed', 'no_show'].includes(a.status) && (selectedTeamId === null ? true : a.eventTeamId === selectedTeamId)).length || 0})
                   </span>
                   {event.budget && (
                     <span className={`text-xs font-normal ${isBudgetExceeded ? 'text-destructive' : 'text-muted-foreground'}`}>
@@ -1503,7 +1503,7 @@ export default function EventDetails() {
             </CardHeader>
             <CardContent className="flex-1 overflow-auto p-0">
               <div className="divide-y">
-                {event.assignments?.filter((a: any) => ((a.status !== 'pending' && a.status !== 'applied') && a.status !== 'rejected') && (selectedTeamId === null ? true : a.eventTeamId === selectedTeamId)).map((assignment: any) => (
+                {event.assignments?.filter((a: any) => ['assigned', 'accepted', 'checked_in', 'completed', 'no_show'].includes(a.status) && (selectedTeamId === null ? true : a.eventTeamId === selectedTeamId)).map((assignment: any) => (
                   <div key={assignment.id} className="p-4 hover:bg-muted/10 transition-colors">
                     <div className="flex items-center justify-between">
                       <div className="flex items-center gap-3">
@@ -1651,8 +1651,58 @@ export default function EventDetails() {
                     </div>
                   </div>
                 ))}
-                {(!event.assignments || event.assignments.filter((a: any) => selectedTeamId === null ? true : a.eventTeamId === selectedTeamId).length === 0) && (
+                {(!event.assignments || event.assignments.filter((a: any) => ['assigned', 'accepted', 'checked_in', 'completed', 'no_show'].includes(a.status) && (selectedTeamId === null ? true : a.eventTeamId === selectedTeamId)).length === 0) && (
                   <div className="p-6 text-center text-sm text-muted-foreground">No ushers assigned.</div>
+                )}
+                {selectedTeamId === null && event.assignments?.some((a: any) => a.status === 'cancelled') && (
+                  <div className="bg-muted/20">
+                    <div className="px-4 py-3 text-sm font-semibold">Cancelled or withdrawn ({event.assignments.filter((a: any) => a.status === 'cancelled').length})</div>
+                    {event.assignments.filter((a: any) => a.status === 'cancelled').map((assignment: any) => (
+                      <div key={assignment.id} className="p-4 flex items-center justify-between gap-3 border-t hover:bg-muted/10 transition-colors">
+                        <div className="flex items-center gap-3 min-w-0">
+                          <Avatar className="h-9 w-9 shrink-0">
+                            <AvatarImage src={getImageUrl(assignment.usher?.profilePhotoKey) || assignment.usher?.profilePhotoUrl || undefined} />
+                            <AvatarFallback className="bg-primary/10 text-primary">
+                              {assignment.usher?.fullName?.charAt(0) || '?'}
+                            </AvatarFallback>
+                          </Avatar>
+                          <div className="min-w-0">
+                            <div className="font-medium text-sm flex items-center gap-2">
+                              <span className="truncate">{assignment.usher?.fullName}</span>
+                              {assignment.isTeamLead && <Badge variant="secondary" className="text-[10px] h-4 bg-amber-100 text-amber-800 hover:bg-amber-100">Lead</Badge>}
+                            </div>
+                            <div className="text-xs text-muted-foreground flex flex-wrap items-center gap-2 mt-1">
+                              <span className="flex items-center">
+                                <Star className="w-3 h-3 text-secondary mr-1 fill-current" />
+                                {assignment.usher?.avgRating?.toFixed(1) || 'N/A'}
+                              </span>
+                              <span className="capitalize text-[10px] bg-muted px-1.5 py-0.5 rounded-full">Cancelled</span>
+                              {assignment.usher?.gender === 'female' && assignment.usher?.dressSize && (
+                                <Badge variant="outline" className="text-[9px] h-4 px-1.5 font-normal">Dress: {assignment.usher.dressSize}</Badge>
+                              )}
+                              {assignment.usher?.shoeSize && (
+                                <Badge variant="outline" className="text-[9px] h-4 px-1.5 font-normal">Shoe: {assignment.usher.shoeSize}</Badge>
+                              )}
+                            </div>
+                          </div>
+                        </div>
+                        <Button
+                          size="sm"
+                          variant="ghost"
+                          className="h-8 shrink-0 text-xs gap-1 text-destructive hover:bg-destructive/10"
+                          disabled={hasStarted || Boolean(assignment.checkinTime)}
+                          onClick={() => {
+                            if (confirm(`Remove the cancelled record for ${assignment.usher?.fullName}?`)) {
+                              removeUsher({ id: eventId, assignmentId: assignment.id });
+                            }
+                          }}
+                        >
+                          <UserMinus className="w-3.5 h-3.5" />
+                          Remove
+                        </Button>
+                      </div>
+                    ))}
+                  </div>
                 )}
               </div>
             </CardContent>

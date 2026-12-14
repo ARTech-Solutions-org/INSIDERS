@@ -343,9 +343,13 @@ router.post("/my/assignments/:assignmentId/cancel", requireUsher, async (req, re
     .from(eventAssignmentsTable)
     .where(and(eq(eventAssignmentsTable.id, assignmentId), eq(eventAssignmentsTable.usherId, req.user!.id)));
   if (!existingAssignment) { res.status(404).json({ error: "Not found" }); return; }
+  if (!["applied", "assigned", "accepted"].includes(existingAssignment.status ?? "")) {
+    res.status(409).json({ error: "This application or assignment can no longer be cancelled." });
+    return;
+  }
 
-  const [assignment] = await db.update(eventAssignmentsTable).set({ status: "cancelled" }).where(eq(eventAssignmentsTable.id, assignmentId)).returning();
-  if (!assignment) { res.status(404).json({ error: "Not found" }); return; }
+  const [assignment] = await db.update(eventAssignmentsTable).set({ status: "cancelled" }).where(and(eq(eventAssignmentsTable.id, assignmentId), eq(eventAssignmentsTable.usherId, req.user!.id), inArray(eventAssignmentsTable.status, ["applied", "assigned", "accepted"]))).returning();
+  if (!assignment) { res.status(409).json({ error: "This application or assignment can no longer be cancelled." }); return; }
   const [cancellation] = await db.insert(cancellationsTable).values({ eventAssignmentId: assignment.id, reason: parsed.data.reason ?? null, penaltyApplied: false }).returning();
 
   // Check if this is a late cancellation (within configurable window before event start)

@@ -788,9 +788,10 @@ router.delete("/events/:id/assignments/:assignmentId", requireAdmin, async (req,
     return;
   }
 
-  const [assignment] = await db.select().from(eventAssignmentsTable).where(eq(eventAssignmentsTable.id, assignmentId));
-  if (assignment && assignment.status !== "assigned" && assignment.status !== "accepted") {
-    res.status(400).json({ error: "Cannot remove an usher who has already checked in or cancelled." });
+  const [assignment] = await db.select().from(eventAssignmentsTable).where(and(eq(eventAssignmentsTable.id, assignmentId), eq(eventAssignmentsTable.eventId, eventId)));
+  if (!assignment) { res.status(404).json({ error: "Assignment not found" }); return; }
+  if (!["assigned", "accepted", "cancelled"].includes(assignment.status ?? "") || assignment.checkinTime) {
+    res.status(400).json({ error: "Cannot remove an usher who has already checked in or completed the event." });
     return;
   }
 

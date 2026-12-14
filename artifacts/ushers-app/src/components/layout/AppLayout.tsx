@@ -2,21 +2,26 @@ import React, { useEffect } from 'react';
 import { useLocation } from 'wouter';
 import { Header } from './Header';
 import { BottomNav } from './BottomNav';
-import { useGetMe } from '@workspace/api-client-react';
+import { getGetMeQueryKey, useGetMe } from '@workspace/api-client-react';
+import { getAuthToken, clearAuthToken } from '@/lib/auth';
 
 export function AppLayout({ children }: { children: React.ReactNode }) {
   const [, setLocation] = useLocation();
-  const { data: user, isLoading, isError } = useGetMe();
+  const hasToken = Boolean(getAuthToken());
+  const { data: user, isLoading, isError, error } = useGetMe({ query: { queryKey: getGetMeQueryKey(), enabled: hasToken, retry: false } });
 
   useEffect(() => {
-    if (isError) {
+    if (!hasToken || isError) {
+      if ((error as { status?: number } | null)?.status === 401) clearAuthToken();
       setLocation('/login');
     } else if (user && user.status === 'pending') {
       setLocation('/pending');
     } else if (user && user.status === 'declined') {
       setLocation('/declined');
     }
-  }, [isError, user, setLocation]);
+  }, [hasToken, isError, error, user, setLocation]);
+
+  if (!hasToken || isError) return null;
 
   if (isLoading) {
     return (

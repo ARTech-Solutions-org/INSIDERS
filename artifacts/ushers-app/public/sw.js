@@ -5,7 +5,7 @@
  */
 
 // 1. PWA App Shell Caching
-const CACHE_NAME = "insiders-shell-v10";
+const CACHE_NAME = "insiders-shell-v11";
 const SHELL_ASSETS = ["/", "/pwa-icon-192.png", "/pwa-icon-512.png", "/favicon.svg", "/favicon-white.svg", "/manifest.json", "/splash.mp4"];
 
 self.addEventListener("install", (event) => {
@@ -23,8 +23,10 @@ self.addEventListener("activate", (event) => {
 });
 
 self.addEventListener("fetch", (event) => {
-  // Only intercept GET requests for same-origin navigation
-  if (event.request.method !== "GET" || event.request.url.includes("/api/")) return;
+  // API and cross-origin requests must never receive the cached app shell.
+  const url = new URL(event.request.url);
+  if (event.request.method !== "GET" || url.origin !== self.location.origin ||
+      url.pathname.startsWith("/api/") || event.request.mode !== "navigate") return;
 
   event.respondWith(
     fetch(event.request).catch(() =>
