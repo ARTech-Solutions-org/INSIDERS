@@ -123,7 +123,7 @@ export default function Events() {
   };
 
   return (
-    <div className="space-y-6 flex flex-col h-[calc(100vh-8rem)]">
+    <div className="w-full space-y-6 pb-8">
       <div className="flex flex-col gap-2">
         <div className="flex justify-between items-center">
           <div>
@@ -155,7 +155,7 @@ export default function Events() {
       </div>
 
       <div className="border rounded-md bg-card overflow-hidden flex-1 flex flex-col">
-        <div className="flex-1 overflow-auto">
+        <div>
           <Table>
             <TableHeader className="sticky top-0 bg-muted/50 backdrop-blur-sm z-10">
               <TableRow>

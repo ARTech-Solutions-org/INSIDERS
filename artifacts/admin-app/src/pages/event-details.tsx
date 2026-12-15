@@ -183,6 +183,8 @@ export default function EventDetails() {
     { label: 'Shoes', key: 'shoeSize' },
   ];
 
+  const [staffTab, setStaffTab] = useState('assigned');
+
   // Filters for Pending Applicants
   const [filterGender, setFilterGender] = useState<string>('all');
   const [filterLanguage, setFilterLanguage] = useState<string>('all');
@@ -819,7 +821,7 @@ export default function EventDetails() {
   const hasStarted = isCompleted || new Date(event.startTime) <= new Date();
 
   return (
-    <div className="space-y-6 flex flex-col h-[calc(100vh-8rem)]">
+    <div className="w-full space-y-6 pb-8">
       {/* Top Header */}
       <div className="flex justify-between items-start">
         <div className="flex flex-col gap-2">
@@ -1110,7 +1112,7 @@ export default function EventDetails() {
         </div>
       </div>
 
-      <Tabs defaultValue="overview" className="flex-1 flex flex-col min-h-0 pb-6 mt-4">
+      <Tabs defaultValue="overview" className="w-full mt-4">
         <TabsList className="w-full justify-start rounded-none border-b bg-transparent h-auto p-0 space-x-6">
           <TabsTrigger value="overview" className="rounded-none border-b-2 border-transparent data-[state=active]:border-primary data-[state=active]:bg-transparent py-3">Overview</TabsTrigger>
           <TabsTrigger value="staffing" className="rounded-none border-b-2 border-transparent data-[state=active]:border-primary data-[state=active]:bg-transparent py-3">Staff & Teams</TabsTrigger>
@@ -1124,7 +1126,7 @@ export default function EventDetails() {
           </TabsTrigger>
         </TabsList>
 
-        <TabsContent value="overview" className="grid md:grid-cols-2 lg:grid-cols-3 gap-6 mt-6 min-h-0 flex-1 overflow-auto">
+        <TabsContent value="overview" className="grid md:grid-cols-2 lg:grid-cols-3 gap-6 mt-6 items-start">
           {/* Details */}
           <div className="space-y-6">
             <Card>
@@ -1376,7 +1378,16 @@ export default function EventDetails() {
           </div>
         </TabsContent>
 
-        <TabsContent value="staffing" className="grid md:grid-cols-3 gap-6 mt-6 min-h-0 flex-1 overflow-auto">
+        <TabsContent value="staffing" className="mt-6">
+          <Tabs value={staffTab} onValueChange={setStaffTab} className="w-full">
+            <TabsList className="flex h-auto w-full flex-wrap justify-start gap-2 bg-transparent p-0 mb-6">
+              <TabsTrigger value="assigned" className="border px-4 py-3 text-sm data-[state=active]:border-primary data-[state=active]:bg-primary/10">Assigned Staff ({event.assignments?.filter((a: any) => ['assigned', 'accepted', 'checked_in', 'completed', 'no_show'].includes(a.status)).length || 0})</TabsTrigger>
+              <TabsTrigger value="pending" className="border px-4 py-3 text-sm data-[state=active]:border-primary data-[state=active]:bg-primary/10">Pending Applicants ({event.assignments?.filter((a: any) => ['pending', 'applied'].includes(a.status)).length || 0})</TabsTrigger>
+              <TabsTrigger value="cancelled" className="border px-4 py-3 text-sm data-[state=active]:border-primary data-[state=active]:bg-primary/10">Cancelled or Withdrawn ({event.assignments?.filter((a: any) => a.status === 'cancelled').length || 0})</TabsTrigger>
+              <TabsTrigger value="teams" className="border px-4 py-3 text-sm data-[state=active]:border-primary data-[state=active]:bg-primary/10">Teams ({teams?.length || 0})</TabsTrigger>
+            </TabsList>
+            <TabsContent value="teams" className="mt-0">
+              <div className="max-w-3xl">
           {/* Teams Col */}
           <Card className="flex flex-col">
             <CardHeader className="pb-3 border-b border-primary/10">
@@ -1385,7 +1396,7 @@ export default function EventDetails() {
                 Teams
               </CardTitle>
             </CardHeader>
-            <CardContent className="flex-1 overflow-auto p-4 space-y-4">
+            <CardContent className="p-4 space-y-4">
               <div className="flex flex-col gap-2">
                 <div className="flex gap-2">
                   <Input 
@@ -1411,7 +1422,7 @@ export default function EventDetails() {
               <div className="space-y-2">
                 <div 
                   className={`p-3 rounded border cursor-pointer transition-colors ${selectedTeamId === null ? 'border-primary bg-primary/5' : 'hover:bg-muted/50'}`}
-                  onClick={() => setSelectedTeamId(null)}
+                  onClick={() => { setSelectedTeamId(null); setStaffTab('assigned'); }}
                 >
                   <div className="font-medium text-sm">All Staff (Unassigned)</div>
                 </div>
@@ -1419,7 +1430,7 @@ export default function EventDetails() {
                   <div 
                     key={team.id}
                     className={`p-3 rounded border cursor-pointer transition-colors flex justify-between items-center ${selectedTeamId === team.id ? 'border-primary bg-primary/5' : 'hover:bg-muted/50'}`}
-                    onClick={() => setSelectedTeamId(team.id)}
+                    onClick={() => { setSelectedTeamId(team.id); setStaffTab('assigned'); }}
                   >
                     <div className="font-medium text-sm">{team.name}</div>
                     <Button 
@@ -1475,6 +1486,9 @@ export default function EventDetails() {
             </CardContent>
           </Card>
 
+              </div>
+            </TabsContent>
+            <TabsContent value="assigned" className="mt-0">
           {/* Middle Col - Assigned Ushers */}
           <Card className="flex flex-col">
             <CardHeader className="pb-3 border-b border-primary/10">
@@ -1500,7 +1514,7 @@ export default function EventDetails() {
                 )}
               </CardTitle>
             </CardHeader>
-            <CardContent className="flex-1 overflow-auto p-0">
+            <CardContent className="p-0">
               <div className="divide-y">
                 {event.assignments?.filter((a: any) => ['assigned', 'accepted', 'checked_in', 'completed', 'no_show'].includes(a.status) && (selectedTeamId === null ? true : a.eventTeamId === selectedTeamId)).map((assignment: any) => (
                   <div key={assignment.id} className="p-4 hover:bg-muted/10 transition-colors">
@@ -1653,24 +1667,38 @@ export default function EventDetails() {
                 {(!event.assignments || event.assignments.filter((a: any) => ['assigned', 'accepted', 'checked_in', 'completed', 'no_show'].includes(a.status) && (selectedTeamId === null ? true : a.eventTeamId === selectedTeamId)).length === 0) && (
                   <div className="p-6 text-center text-sm text-muted-foreground">No ushers assigned.</div>
                 )}
-                {selectedTeamId === null && event.assignments?.some((a: any) => a.status === 'cancelled') && (
+
+              </div>
+            </CardContent>
+          </Card>
+
+
+            </TabsContent>
+            <TabsContent value="cancelled" className="mt-0">
+              <Card>
+                <CardHeader className="border-b">
+                  <CardTitle>Cancelled or Withdrawn ({event.assignments?.filter((a: any) => a.status === 'cancelled').length || 0})</CardTitle>
+                  <CardDescription>Cancelled and withdrawn records for this event.</CardDescription>
+                </CardHeader>
+                <CardContent className="p-0">
+                  {!event.assignments?.some((a: any) => a.status === 'cancelled') && <div className="p-6 text-sm text-muted-foreground">No cancelled or withdrawn staff.</div>}
+                {event.assignments?.some((a: any) => a.status === 'cancelled') && (
                   <div className="bg-muted/20">
-                    <div className="px-4 py-3 text-sm font-semibold">Cancelled or withdrawn ({event.assignments.filter((a: any) => a.status === 'cancelled').length})</div>
                     {event.assignments.filter((a: any) => a.status === 'cancelled').map((assignment: any) => (
-                      <div key={assignment.id} className="p-4 flex items-center justify-between gap-3 border-t hover:bg-muted/10 transition-colors">
+                      <div key={assignment.id} className="p-5 flex items-center justify-between gap-4 border-t hover:bg-muted/10 transition-colors">
                         <div className="flex items-center gap-3 min-w-0">
-                          <Avatar className="h-9 w-9 shrink-0">
+                          <Avatar className="h-11 w-11 shrink-0">
                             <AvatarImage src={getImageUrl(assignment.usher?.profilePhotoKey) || assignment.usher?.profilePhotoUrl || undefined} />
                             <AvatarFallback className="bg-primary/10 text-primary">
                               {assignment.usher?.fullName?.charAt(0) || '?'}
                             </AvatarFallback>
                           </Avatar>
                           <div className="min-w-0">
-                            <div className="font-medium text-sm flex items-center gap-2">
+                            <div className="font-medium text-base flex items-center gap-2">
                               <span className="truncate">{assignment.usher?.fullName}</span>
                               {assignment.isTeamLead && <Badge variant="secondary" className="text-[10px] h-4 bg-amber-100 text-amber-800 hover:bg-amber-100">Lead</Badge>}
                             </div>
-                            <div className="text-xs text-muted-foreground flex flex-wrap items-center gap-2 mt-1">
+                            <div className="text-sm text-muted-foreground flex flex-wrap items-center gap-2 mt-1">
                               <span className="flex items-center">
                                 <Star className="w-3 h-3 text-secondary mr-1 fill-current" />
                                 {assignment.usher?.avgRating?.toFixed(1) || 'N/A'}
@@ -1703,11 +1731,10 @@ export default function EventDetails() {
                     ))}
                   </div>
                 )}
-              </div>
-            </CardContent>
-          </Card>
-
-
+                </CardContent>
+              </Card>
+            </TabsContent>
+            <TabsContent value="pending" className="mt-0">
           {/* Right Col - Pending Applicants */}
           <Card className="flex flex-col border-primary/20 bg-primary/5">
             <CardHeader className="pb-3 border-b border-primary/10">
@@ -1796,7 +1823,7 @@ export default function EventDetails() {
                 </div>
               </div>
             </CardHeader>
-            <CardContent className="flex-1 overflow-auto p-0 pt-2">
+            <CardContent className="p-0 pt-2">
               <div className="divide-y divide-primary/10">
                 {(() => {
                   const pending = event?.assignments?.filter((a: any) => {
@@ -1830,22 +1857,22 @@ export default function EventDetails() {
                   }
 
                   return pending.map((applicant: any) => (
-                    <div key={applicant.id} className="p-3 flex items-center justify-between">
-                      <div className="flex items-center gap-2">
-                        <Avatar className="h-8 w-8 border border-background">
+                    <div key={applicant.id} className="p-4 flex flex-wrap items-center justify-between gap-3">
+                      <div className="flex min-w-0 flex-1 items-center gap-3">
+                        <Avatar className="h-10 w-10 shrink-0 border border-background">
                           <AvatarImage src={getImageUrl(applicant.usher?.profilePhotoKey) || applicant.usher?.profilePhotoUrl || undefined} />
                           <AvatarFallback className="text-xs">{applicant.usher?.fullName?.charAt(0)}</AvatarFallback>
                         </Avatar>
                         <div>
-                          <div className="flex items-center gap-2">
-                            <p className="text-sm font-medium leading-none">{applicant.usher?.fullName}</p>
+                          <div className="flex flex-wrap items-center gap-2">
+                            <p className="text-base font-medium leading-tight">{applicant.usher?.fullName}</p>
                             {!applicant.usher?.isAvailable && (
                               <Badge variant="destructive" className="text-[10px] h-4 px-1.5 leading-none">
                                 Busy
                               </Badge>
                             )}
                           </div>
-                          <div className="text-[10px] text-muted-foreground mt-1 flex flex-wrap items-center gap-x-1.5 gap-y-0.5">
+                          <div className="text-xs text-muted-foreground mt-1 flex flex-wrap items-center gap-x-2 gap-y-1">
                              <span className="capitalize">{applicant.usher?.gender}</span>
                              {applicant.usher?.shirtSize && <span className="whitespace-nowrap">• Shirt: {applicant.usher.shirtSize}</span>}
                              {applicant.usher?.tShirtSize && <span className="whitespace-nowrap">• T-Shirt: {applicant.usher.tShirtSize}</span>}
@@ -1856,11 +1883,11 @@ export default function EventDetails() {
                           </div>
                         </div>
                       </div>
-                      <div className="flex items-center gap-1">
+                      <div className="flex flex-wrap items-center gap-2">
                         <Button 
                           size="sm" 
                           variant="secondary" 
-                          className="h-7 text-xs bg-emerald-500/10 text-emerald-600 hover:bg-emerald-500/20"
+                          className="h-9 px-3 text-sm bg-emerald-500/10 text-emerald-600 hover:bg-emerald-500/20"
                           disabled={hasStarted}
                           onClick={() => updateAssignment({ id: eventId, assignmentId: applicant.id, data: { usherId: applicant.usher!.id, status: 'accepted' } as any })}
                         >
@@ -1870,7 +1897,7 @@ export default function EventDetails() {
                         <Button 
                           size="sm" 
                           variant="ghost" 
-                          className="h-7 text-xs text-destructive hover:bg-destructive/10"
+                          className="h-9 px-3 text-sm text-destructive hover:bg-destructive/10"
                           disabled={hasStarted}
                           onClick={() => updateAssignment({ id: eventId, assignmentId: applicant.id, data: { usherId: applicant.usher!.id, status: 'rejected' } as any })}
                         >
@@ -1884,10 +1911,12 @@ export default function EventDetails() {
               </div>
             </CardContent>
           </Card>
+            </TabsContent>
+          </Tabs>
         </TabsContent>
 
         {/* ─── DEDUCTIONS TAB ─────────────────────────────────────────── */}
-        <TabsContent value="deductions" className="mt-6 min-h-0 flex-1 overflow-auto">
+        <TabsContent value="deductions" className="mt-6">
           <div className="max-w-2xl space-y-6">
 
             {/* Summary banner */}
