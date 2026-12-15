@@ -2,7 +2,6 @@ import { useState, useEffect, useRef } from "react";
 import { useRoute, Link } from "wouter";
 // @ts-ignore
 
-import * as XLSX from "xlsx";
 import { 
   useGetEvent, 
   useGetSmartCandidates, 
@@ -2228,7 +2227,16 @@ export default function EventDetails() {
                       src={getImageUrl(checkinDetailsAssignment.checkinPhotoKey)} 
                       alt="Check-in Proof" 
                       className="max-w-full max-h-[300px] object-contain rounded-lg shadow-sm"
+                      onError={(e) => {
+                        const target = e.currentTarget;
+                        target.style.display = 'none';
+                        const fallback = target.nextElementSibling as HTMLElement | null;
+                        if (fallback) fallback.style.display = 'flex';
+                      }}
                     />
+                    <div className="hidden flex-col items-center justify-center p-4 text-center text-xs text-muted-foreground">
+                      <span>Check-in photo is no longer in storage (cleared during storage cleanup).</span>
+                    </div>
                   </div>
                 </div>
               )}

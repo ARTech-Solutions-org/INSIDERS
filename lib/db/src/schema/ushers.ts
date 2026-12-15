@@ -1,4 +1,4 @@
-import { pgTable, serial, varchar, text, real, timestamp, date, integer, jsonb } from "drizzle-orm/pg-core";
+import { pgTable, serial, varchar, text, real, timestamp, date, integer, jsonb, boolean } from "drizzle-orm/pg-core";
 import { createInsertSchema } from "drizzle-zod";
 import { z } from "zod/v4";
 
@@ -16,12 +16,19 @@ export const ushersTable = pgTable("ushers", {
   nationalIdExpiryDate: date("national_id_expiry_date"),
   profilePhotoUrl: text("profile_photo_url"),
   profilePhotoKey: text("profile_photo_key"),
+  additionalPhotoKey: text("additional_photo_key"),
   passwordHash: varchar("password_hash", { length: 255 }).notNull(),
   status: varchar("status", { length: 50 }).default("pending"),
   suspendedUntil: timestamp("suspended_until", { withTimezone: true }),
   gender: varchar("gender", { length: 20 }),
   dateOfBirth: date("date_of_birth"),
   height: integer("height"),
+  weight: real("weight"),
+  bloodType: varchar("blood_type", { length: 20 }),
+  sosMobileNumber: varchar("sos_mobile_number", { length: 50 }),
+  fullTimeJob: varchar("full_time_job", { length: 255 }),
+  carAvailable: boolean("car_available"),
+  school: varchar("school", { length: 255 }),
   university: varchar("university", { length: 255 }),
   major: varchar("major", { length: 255 }),
   languages: jsonb("languages").$type<string[]>(),

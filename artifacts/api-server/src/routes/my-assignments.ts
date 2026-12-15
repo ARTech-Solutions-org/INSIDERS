@@ -1,3 +1,4 @@
+import { issuedUpload, userUploadScope } from "../lib/upload-access.js";
 import { Router } from "express";
 import { db, eventAssignmentsTable, eventsTable, ushersTable, deductionRulesTable, cancellationsTable, balanceTransactionsTable, eventTeamsTable, reliabilityEventsTable, systemSettingsTable, DEFAULT_RATING_CONFIG, assignmentDeductionsTable } from "@workspace/db";
 import { eq, and, ne, sql, inArray, lt } from "drizzle-orm";
@@ -142,6 +143,10 @@ router.post("/my/assignments/:assignmentId/checkin", requireUsher, async (req, r
   const parsed = UsherCheckinBody.safeParse(req.body);
   if (!parsed.success) { res.status(400).json({ error: parsed.error.flatten() }); return; }
   const { lat, lng, checkinPhotoKey } = parsed.data;
+  if (!issuedUpload(checkinPhotoKey, userUploadScope(req.user!), ["checkinPhoto"])) {
+    res.status(400).json({ error: "Invalid attendance photo reference" });
+    return;
+  }
   const assignmentId = parseInt(req.params.assignmentId as string, 10);
   const [assignment] = await db.select().from(eventAssignmentsTable).where(and(eq(eventAssignmentsTable.id, assignmentId), eq(eventAssignmentsTable.usherId, req.user!.id)));
   if (!assignment) { res.status(404).json({ error: "Not found" }); return; }

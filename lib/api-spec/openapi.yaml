@@ -1931,6 +1931,7 @@ components:
     UsherRegistration:
       type: object
       required:
+      - additionalPhotoKey
       - fullName
       - fullNameArabic
       - gender
@@ -1957,6 +1958,38 @@ components:
       - paymentMethod
       - paymentMethodDetails
       properties:
+        dressSize:
+          type: string
+          enum: [XXS, XS, S, M, L, XL, XXL, 3XL, 4XL]
+        additionalPhotoKey:
+          type: string
+          minLength: 1
+        weight:
+          type: number
+          minimum: 1
+          maximum: 500
+          nullable: true
+        bloodType:
+          type: string
+          enum: ['A+', 'A-', 'B+', 'B-', 'AB+', 'AB-', 'O+', 'O-', 'unknown']
+          nullable: true
+        sosMobileNumber:
+          type: string
+          pattern: '^\+?[0-9][0-9 ()-]{6,24}$'
+          nullable: true
+        fullTimeJob:
+          type: string
+          minLength: 1
+          maxLength: 255
+          nullable: true
+        carAvailable:
+          type: boolean
+          nullable: true
+        school:
+          type: string
+          minLength: 1
+          maxLength: 255
+          nullable: true
         fullName:
           type: string
         fullNameArabic:
@@ -2077,6 +2110,48 @@ components:
       - balance
       - createdAt
       properties:
+        additionalPhotoKey:
+          type: string
+          nullable: true
+        age:
+          type: integer
+          nullable: true
+        major:
+          type: string
+          minLength: 1
+          maxLength: 255
+          nullable: true
+        university:
+          type: string
+          minLength: 1
+          maxLength: 255
+          nullable: true
+        weight:
+          type: number
+          minimum: 1
+          maximum: 500
+          nullable: true
+        bloodType:
+          type: string
+          enum: ['A+', 'A-', 'B+', 'B-', 'AB+', 'AB-', 'O+', 'O-', 'unknown']
+          nullable: true
+        sosMobileNumber:
+          type: string
+          pattern: '^\+?[0-9][0-9 ()-]{6,24}$'
+          nullable: true
+        fullTimeJob:
+          type: string
+          minLength: 1
+          maxLength: 255
+          nullable: true
+        carAvailable:
+          type: boolean
+          nullable: true
+        school:
+          type: string
+          minLength: 1
+          maxLength: 255
+          nullable: true
         id:
           type: integer
         fullName:
@@ -2193,6 +2268,45 @@ components:
     UsherUpdate:
       type: object
       properties:
+        additionalPhotoKey:
+          type: string
+          minLength: 1
+        major:
+          type: string
+          minLength: 1
+          maxLength: 255
+          nullable: true
+        university:
+          type: string
+          minLength: 1
+          maxLength: 255
+          nullable: true
+        weight:
+          type: number
+          minimum: 1
+          maximum: 500
+          nullable: true
+        bloodType:
+          type: string
+          enum: ['A+', 'A-', 'B+', 'B-', 'AB+', 'AB-', 'O+', 'O-', 'unknown']
+          nullable: true
+        sosMobileNumber:
+          type: string
+          pattern: '^\+?[0-9][0-9 ()-]{6,24}$'
+          nullable: true
+        fullTimeJob:
+          type: string
+          minLength: 1
+          maxLength: 255
+          nullable: true
+        carAvailable:
+          type: boolean
+          nullable: true
+        school:
+          type: string
+          minLength: 1
+          maxLength: 255
+          nullable: true
         fullName:
           type: string
         phone:

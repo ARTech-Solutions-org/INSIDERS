@@ -14,9 +14,8 @@ declare global {
 export function requireAuth(req: Request, res: Response, next: NextFunction) {
   const header = req.headers.authorization;
   // A stale browser cookie must not override the token sent by the app.
-  const token = header?.startsWith("Bearer ")
-    ? header.slice(7)
-    : req.cookies?.token;
+  const bearer = header?.startsWith("Bearer ") ? header.slice(7).trim() : "";
+  const token = bearer || req.cookies?.token;
 
   if (!token) {
     res.status(401).json({ error: "Unauthorized" });

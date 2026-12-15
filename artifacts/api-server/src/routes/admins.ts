@@ -94,6 +94,23 @@ router.patch("/admins/:id", requireSuperAdmin, async (req, res) => {
 // DELETE /admins/:id — super_admin only
 router.delete("/admins/:id", requireSuperAdmin, async (req, res) => {
   const adminId = parseInt(req.params.id as string, 10);
+  if (isNaN(adminId)) {
+    res.status(400).json({ error: "Invalid admin ID" });
+    return;
+  }
+  if (adminId === req.user!.id) {
+    res.status(400).json({ error: "Cannot delete your own account" });
+    return;
+  }
+  const [target] = await db.select().from(adminsTable).where(eq(adminsTable.id, adminId));
+  if (!target) {
+    res.status(404).json({ error: "Admin not found" });
+    return;
+  }
+  if (target.role === "super_admin") {
+    res.status(400).json({ error: "Cannot delete a super admin" });
+    return;
+  }
   await db.delete(adminsTable).where(eq(adminsTable.id, adminId));
   await audit(req.user!.id, "DELETE_ADMIN", "admins", adminId);
   res.status(204).send();

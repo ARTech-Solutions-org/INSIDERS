@@ -1,7 +1,13 @@
+import { validateUsherPhotos } from "../lib/usher-photos.js";
+import { getAgeFromNationalId } from "../lib/national-id.js";
+import { issuedUpload, userUploadScope } from "../lib/upload-access.js";
 import { Router } from "express";
 import bcrypt from "bcryptjs";
 import { db, ushersTable, usherDocumentsTable, usherSkillsTable, usherAvailabilityTable, notificationsTable, reliabilityEventsTable, systemSettingsTable, DEFAULT_RATING_CONFIG, eventAssignmentsTable, eventsTable } from "@workspace/db";
 import { eq, and, ilike, or, gte, lte, sql, desc, inArray, gt } from "drizzle-orm";
+import { DeleteObjectsCommand, GetObjectCommand } from "@aws-sdk/client-s3";
+import { getSignedUrl } from "@aws-sdk/s3-request-presigner";
+import { r2Client, R2_BUCKET_NAME } from "../lib/r2.js";
 import { requireUsher, requireAdmin, requireSuperAdmin } from "../middleware/auth.js";
 import { audit } from "../lib/audit.js";
 import { sendPushToUsher } from "../lib/fcm.js";
@@ -16,18 +22,49 @@ import {
 
 const router = Router();
 
+async function signUsherKey(key: string | null | undefined, fallback: string | null | undefined) {
+  if (!key) return fallback ?? null;
+  try {
+    return await getSignedUrl(r2Client, new GetObjectCommand({ Bucket: R2_BUCKET_NAME, Key: key }), { expiresIn: 3600 });
+  } catch {
+    return fallback ?? null;
+  }
+}
+
+async function withSignedUsherMedia<T extends {
+  profilePhotoKey?: string | null;
+  profilePhotoUrl?: string | null;
+  nationalIdDocKey?: string | null;
+  nationalIdDocUrl?: string | null;
+  nationalIdDocBackKey?: string | null;
+  nationalIdDocBackUrl?: string | null;
+}>(usher: T): Promise<T> {
+  const [profilePhotoUrl, nationalIdDocUrl, nationalIdDocBackUrl] = await Promise.all([
+    signUsherKey(usher.profilePhotoKey, usher.profilePhotoUrl),
+    signUsherKey(usher.nationalIdDocKey, usher.nationalIdDocUrl),
+    signUsherKey(usher.nationalIdDocBackKey, usher.nationalIdDocBackUrl),
+  ]);
+  return { ...usher, profilePhotoUrl, nationalIdDocUrl, nationalIdDocBackUrl };
+}
+
 // GET /ushers - admin list
 router.get("/ushers", requireAdmin, async (req, res) => {
   const { status, search, page = "1", limit = "20" } = req.query as Record<string, string>;
-  const offset = (parseInt(page) - 1) * parseInt(limit);
+  const pageNumber = Number(page);
+  const pageSize = Number(limit);
+  if (!Number.isSafeInteger(pageNumber) || pageNumber < 1 || !Number.isSafeInteger(pageSize) || pageSize < 1) {
+    res.status(400).json({ error: "Invalid pagination parameters" });
+    return;
+  }
+  const offset = (pageNumber - 1) * pageSize;
   let query = db.select().from(ushersTable).$dynamic();
   const conditions = [];
   if (status) conditions.push(eq(ushersTable.status, status));
   if (search) conditions.push(or(ilike(ushersTable.fullName, `%${search}%`), ilike(ushersTable.email, `%${search}%`), ilike(ushersTable.phone, `%${search}%`))!);
   if (conditions.length) query = query.where(and(...conditions));
-  const data = await query.limit(parseInt(limit)).offset(offset);
-  const [{ count }] = await db.select({ count: sql<number>`count(*)::int` }).from(ushersTable);
-  res.json({ data: data.map(({ passwordHash: _ph, ...u }) => u), total: count });
+  const data = await query.orderBy(ushersTable.id).limit(pageSize).offset(offset);
+  const [{ count }] = await db.select({ count: sql<number>`count(*)::int` }).from(ushersTable).where(and(...conditions));
+  res.json({ data: data.map(({ passwordHash: _ph, ...u }) => ({ ...u, age: getAgeFromNationalId(u.nationalIdNumber) })), total: count });
 });
 
 // GET /ushers/export - admin export to CSV
@@ -68,7 +105,7 @@ router.get("/ushers/me", requireUsher, async (req, res) => {
   const [usher] = await db.select().from(ushersTable).where(eq(ushersTable.id, req.user!.id));
   if (!usher) { res.status(404).json({ error: "Not found" }); return; }
   const { passwordHash: _ph, ...safe } = usher;
-  res.json(safe);
+  res.json(await withSignedUsherMedia(safe));
 });
 
 // PATCH /ushers/me
@@ -76,6 +113,14 @@ router.patch("/ushers/me", requireUsher, async (req, res) => {
   const parsed = UpdateMyUsherProfileBody.safeParse(req.body);
   if (!parsed.success) { res.status(400).json({ error: parsed.error.flatten() }); return; }
 
+  const scope = userUploadScope(req.user!);
+  if (!issuedUpload(parsed.data.nationalIdDocKey, scope, ["nationalId", "idDocumentFront"]) ||
+      !issuedUpload(parsed.data.nationalIdDocBackKey, scope, ["idDocumentBack"]) ||
+      !issuedUpload(parsed.data.profilePhotoKey, scope, ["profilePhoto"]) ||
+      !issuedUpload(parsed.data.additionalPhotoKey, scope, ["additionalPhoto"])) {
+    res.status(400).json({ error: "Invalid uploaded file reference" });
+    return;
+  }
   const isUpdatingId = parsed.data.nationalIdDocKey !== undefined || parsed.data.nationalIdDocBackKey !== undefined;
   if (isUpdatingId) {
     const [currentUser] = await db.select().from(ushersTable).where(eq(ushersTable.id, req.user!.id));
@@ -93,14 +138,27 @@ router.patch("/ushers/me", requireUsher, async (req, res) => {
     }
   }
 
-  const updateData: any = { ...parsed.data };
+  const changingPhotos = parsed.data.additionalPhotoKey !== undefined || parsed.data.profilePhotoKey !== undefined;
+  const [photoOwner] = changingPhotos
+    ? await db.select().from(ushersTable).where(eq(ushersTable.id, req.user!.id))
+    : [];
+  const additionalKey = parsed.data.additionalPhotoKey ?? photoOwner?.additionalPhotoKey;
+  if (changingPhotos && additionalKey) {
+    const photoError = await validateUsherPhotos(parsed.data.profilePhotoKey ?? photoOwner?.profilePhotoKey, additionalKey);
+    if (photoError) { res.status(400).json({ error: photoError }); return; }
+  }
+  const updateData: any = { ...parsed.data, version: sql`${ushersTable.version} + 1` };
   if (updateData.nationalIdExpiryDate instanceof Date) {
     updateData.nationalIdExpiryDate = updateData.nationalIdExpiryDate.toISOString().split('T')[0];
   }
 
-  const [usher] = await db.update(ushersTable).set(updateData).where(eq(ushersTable.id, req.user!.id)).returning();
+  const owner = eq(ushersTable.id, req.user!.id);
+  const [usher] = await db.update(ushersTable).set(updateData)
+    .where(photoOwner ? and(owner, eq(ushersTable.version, photoOwner.version)) : owner).returning();
+  if (!usher) { res.status(409).json({ error: "Your profile changed. Refresh and try again." }); return; }
   const { passwordHash: _ph, ...safe } = usher;
-  res.json(safe);
+  sseManager.broadcast("USHER_UPDATED", { id: usher.id });
+  res.json(await withSignedUsherMedia(safe));
 });
 
 // GET /ushers/:id - admin
@@ -109,7 +167,7 @@ router.get("/ushers/:id", requireAdmin, async (req, res) => {
   const [usher] = await db.select().from(ushersTable).where(eq(ushersTable.id, usherId));
   if (!usher) { res.status(404).json({ error: "Not found" }); return; }
   const { passwordHash: _ph, ...safe } = usher;
-  res.json(safe);
+  res.json({ ...safe, age: getAgeFromNationalId(safe.nationalIdNumber) });
 });
 
 // PATCH /ushers/:id - admin
@@ -123,7 +181,8 @@ router.patch("/ushers/:id", requireAdmin, async (req, res) => {
   const [existing] = await db.select().from(ushersTable).where(eq(ushersTable.id, usherId));
   if (!existing) { res.status(404).json({ error: "Not found" }); return; }
 
-  const updateData: any = { ...parsed.data };
+  const { additionalPhotoKey: _additionalPhotoKey, ...adminUpdates } = parsed.data;
+  const updateData: any = { ...adminUpdates };
   if (updateData.nationalIdExpiryDate instanceof Date) {
     updateData.nationalIdExpiryDate = updateData.nationalIdExpiryDate.toISOString().split('T')[0];
   }
@@ -135,6 +194,72 @@ router.patch("/ushers/:id", requireAdmin, async (req, res) => {
   
   const { passwordHash: _ph, ...safe } = updated;
   res.json(safe);
+});
+
+// DELETE /ushers/:id - super_admin only (permanently deletes usher, cascades DB relations, cleans R2 files)
+router.delete("/ushers/:id", requireSuperAdmin, async (req, res) => {
+  const usherId = parseInt(req.params.id as string, 10);
+  if (isNaN(usherId)) {
+    res.status(400).json({ error: "Invalid usher ID" });
+    return;
+  }
+
+  const [existing] = await db.select().from(ushersTable).where(eq(ushersTable.id, usherId));
+  if (!existing) {
+    res.status(404).json({ error: "Usher not found" });
+    return;
+  }
+
+  const [docs, assignments] = await Promise.all([
+    db.select({ fileKey: usherDocumentsTable.fileKey }).from(usherDocumentsTable).where(eq(usherDocumentsTable.usherId, usherId)),
+    db.select({ checkinPhotoKey: eventAssignmentsTable.checkinPhotoKey }).from(eventAssignmentsTable).where(eq(eventAssignmentsTable.usherId, usherId)),
+  ]);
+
+  const keysToDelete = Array.from(
+    new Set(
+      [
+        existing.profilePhotoKey,
+        existing.additionalPhotoKey,
+        existing.nationalIdDocKey,
+        existing.nationalIdDocBackKey,
+        ...docs.map((d) => d.fileKey),
+        ...assignments.map((a) => a.checkinPhotoKey),
+      ].filter((k): k is string => Boolean(k)),
+    ),
+  );
+
+  await db.transaction(async (tx) => {
+    await tx
+      .delete(notificationsTable)
+      .where(and(eq(notificationsTable.recipientType, "usher"), eq(notificationsTable.recipientId, usherId)));
+    await tx.delete(ushersTable).where(eq(ushersTable.id, usherId));
+    await audit(
+      req.user!.id,
+      "DELETE_USHER",
+      "ushers",
+      usherId,
+      `Deleted usher ${existing.fullName} (${existing.email})`,
+    );
+  });
+
+  if (keysToDelete.length > 0) {
+    try {
+      for (let i = 0; i < keysToDelete.length; i += 1000) {
+        const batch = keysToDelete.slice(i, i + 1000);
+        await r2Client.send(
+          new DeleteObjectsCommand({
+            Bucket: R2_BUCKET_NAME,
+            Delete: { Objects: batch.map((Key) => ({ Key })), Quiet: true },
+          }),
+        );
+      }
+    } catch (err) {
+      console.error("[Delete Usher R2 Cleanup Error]", err);
+    }
+  }
+
+  sseManager.broadcast("USHER_UPDATED", { id: usherId });
+  res.status(204).send();
 });
 
 // PATCH /ushers/:id/status - admin (approve+decline=any admin; suspend=super_admin only)
@@ -246,6 +371,10 @@ router.get("/ushers/me/documents", requireUsher, async (req, res) => {
 router.post("/ushers/me/documents", requireUsher, async (req, res) => {
   const parsed = AddMyDocumentBody.safeParse(req.body);
   if (!parsed.success) { res.status(400).json({ error: parsed.error.flatten() }); return; }
+  if (!issuedUpload(parsed.data.fileKey, userUploadScope(req.user!), ["document"])) {
+    res.status(400).json({ error: "Invalid uploaded file reference" });
+    return;
+  }
   const [doc] = await db.insert(usherDocumentsTable).values({ ...parsed.data, usherId: req.user!.id, status: "pending" }).returning();
   res.status(201).json(doc);
 });

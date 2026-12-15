@@ -35,19 +35,16 @@ router.post("/send-event-reminders", async (req, res) => {
     return;
   }
 
-  // --- 1. Auto-complete events whose end time has passed ---
-  try {
-    await db
-      .update(eventsTable)
-      .set({ status: "completed" })
-      .where(
-        and(
-          lt(eventsTable.endTime, new Date()),
-          ne(eventsTable.status, "completed")
-        )
-      );
-  } catch (err) {
-    console.error("[Cron] Failed to auto-complete events:", err);
+  // Standalone external cron runs the full completion workflow separately.
+  if (process.env.CRON_MODE !== "external") {
+    try {
+      await db
+        .update(eventsTable)
+        .set({ status: "completed" })
+        .where(and(lt(eventsTable.endTime, new Date()), ne(eventsTable.status, "completed")));
+    } catch (err) {
+      console.error("[Cron] Failed to auto-complete events:", err);
+    }
   }
 
   // --- 2. Find events starting in the next 24 hours ───────────────────────────────────────
@@ -69,7 +66,9 @@ router.post("/send-event-reminders", async (req, res) => {
     return;
   }
 
+  const retryOnFailure = process.env.CRON_MODE === "external";
   let totalSent = 0;
+  let failed = 0;
 
   for (const event of upcomingEvents) {
     // Find assignments that haven't had a reminder sent yet
@@ -94,27 +93,43 @@ router.post("/send-event-reminders", async (req, res) => {
     });
 
     // Send FCM push to each usher (in parallel per event)
-    await Promise.all(
-      assignments.map((a) =>
+    const deliveries = assignments.map((a) =>
         sendPushToUsher(a.usherId, {
           title: "Event Reminder 🔔",
           body: `Your event "${event.title}" starts tomorrow at ${startLabel}. Be ready!`,
           data: { eventId: String(event.id), type: "event_reminder" },
-        })
-      )
+        }, { retryOnFailure })
     );
 
-    // Mark reminder_sent = true for all processed assignments
-    const assignmentIds = assignments.map((a) => a.id);
-    await db
-      .update(eventAssignmentsTable)
-      .set({ reminderSent: true })
-      .where(inArray(eventAssignmentsTable.id, assignmentIds));
+    let assignmentIds = assignments.map((assignment) => assignment.id);
+    if (retryOnFailure) {
+      const results = await Promise.allSettled(deliveries);
+      assignmentIds = assignmentIds.filter((id, index) => {
+        const result = results[index];
+        if (result.status === "fulfilled") return true;
+        console.error("[Reminders] Delivery failed for assignment", id, result.reason);
+        failed++;
+        return false;
+      });
+    } else {
+      await Promise.all(deliveries);
+    }
 
-    totalSent += assignments.length;
+    if (assignmentIds.length > 0) {
+      await db
+        .update(eventAssignmentsTable)
+        .set({ reminderSent: true })
+        .where(inArray(eventAssignmentsTable.id, assignmentIds));
+    }
+
+    totalSent += assignmentIds.length;
   }
 
   console.log(`[Reminders] Sent ${totalSent} reminder(s) across ${upcomingEvents.length} event(s).`);
+  if (failed > 0) {
+    res.status(502).json({ sent: totalSent, failed, events: upcomingEvents.length });
+    return;
+  }
   res.json({ sent: totalSent, events: upcomingEvents.length });
 });
 

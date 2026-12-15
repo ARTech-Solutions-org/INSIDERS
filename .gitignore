@@ -59,6 +59,7 @@ main.zip
 # Environment files
 .env
 .env.*
+!.env.hostinger.example
 
 # Vercel build output
 artifacts/api-server/_vercel_build/
@@ -69,6 +70,7 @@ artifacts/api-server/_vercel_build/
 *-firebase-adminsdk-*.json
 
 # Scratch and test scripts
+scratch/deploy-*/
 check-events.ts
 check_waitlist.ts
 test-query.ts

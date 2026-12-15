@@ -44,11 +44,10 @@ app.use("/api", router);
 
 app.use((err: any, req: express.Request, res: express.Response, next: express.NextFunction) => {
   console.error("Unhandled Error:", err);
-  res.status(500).json({
-    error: "Internal Server Error",
-    message: err.message,
-    stack: err.stack
-  });
+  const body = process.env.CRON_MODE === "external"
+    ? { error: "Internal Server Error" }
+    : { error: "Internal Server Error", message: err.message, stack: err.stack };
+  res.status(500).json(body);
 });
 
 export default app;

@@ -4,8 +4,40 @@
  * Api
  * OpenAPI spec version: 1.0.0
  */
+import type { UsherUpdateBloodType } from './usherUpdateBloodType';
 
 export interface UsherUpdate {
+  /** @minLength 1 */
+  additionalPhotoKey?: string;
+  /**
+     * @minLength 1
+     * @maxLength 255
+     */
+  major?: string | null;
+  /**
+     * @minLength 1
+     * @maxLength 255
+     */
+  university?: string | null;
+  /**
+     * @minimum 1
+     * @maximum 500
+     */
+  weight?: number | null;
+  bloodType?: UsherUpdateBloodType;
+  /** @pattern ^\+?[0-9][0-9 ()-]{6,24}$ */
+  sosMobileNumber?: string | null;
+  /**
+     * @minLength 1
+     * @maxLength 255
+     */
+  fullTimeJob?: string | null;
+  carAvailable?: boolean | null;
+  /**
+     * @minLength 1
+     * @maxLength 255
+     */
+  school?: string | null;
   fullName?: string;
   phone?: string;
   email?: string;

@@ -1,5 +1,5 @@
 import { useState, useRef } from "react";
-import { useRoute, Link } from "wouter";
+import { useRoute, useLocation, Link } from "wouter";
 import { 
   useGetUsher, 
   useUpdateUsherStatus,
@@ -37,12 +37,24 @@ import {
   AlertCircle,
   Banknote,
   Ruler,
-  Shirt
+  Shirt,
+  Trash2
 } from "lucide-react";
+import {
+  AlertDialog,
+  AlertDialogAction,
+  AlertDialogCancel,
+  AlertDialogContent,
+  AlertDialogDescription,
+  AlertDialogFooter,
+  AlertDialogHeader,
+  AlertDialogTitle,
+  AlertDialogTrigger,
+} from "@/components/ui/alert-dialog";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
 import { Badge } from "@/components/ui/badge";
-import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar";
+import { UsherPhotoPreview } from "@/components/usher-photo-preview";
 import { Skeleton } from "@/components/ui/skeleton";
 import { useToast } from "@/hooks/use-toast";
 import { InstaPayModal } from "@/components/ui/instapay-modal";
@@ -58,11 +70,12 @@ const uploadToR2 = async (file: File, type: string) => {
   const token = getAuthToken();
   const res = await fetch(`${baseUrl}/api/uploads/presigned-url`, {
     method: 'POST',
+    credentials: 'include',
     headers: { 
       'Content-Type': 'application/json',
       ...(token ? { Authorization: `Bearer ${token}` } : {})
     },
-    body: JSON.stringify({ filename: file.name, contentType: file.type, type })
+    body: JSON.stringify({ filename: file.name, contentType: file.type, size: file.size, type })
   });
   if (!res.ok) throw new Error('Failed to get upload URL');
   const { url, key } = await res.json();
@@ -101,17 +114,19 @@ export const useUpdateUsherDocumentStatus = () => {
 
 export default function UsherDetails() {
   const [, params] = useRoute("/ushers/:id");
+  const [, setLocation] = useLocation();
   const usherId = params?.id ? parseInt(params.id, 10) : 0;
   const { toast } = useToast();
   const queryClient = useQueryClient();
   const [isInstaPayModalOpen, setIsInstaPayModalOpen] = useState(false);
   const [suspendDialogOpen, setSuspendDialogOpen] = useState(false);
   const [suspendUntilDate, setSuspendUntilDate] = useState("");
+  const [isDeleting, setIsDeleting] = useState(false);
   const { data: me } = useGetMe();
   const isSuper = me?.type === "admin" && me?.role === "super_admin";
 
   const { data: usher, isLoading, isError } = useGetUsher(usherId, {
-    query: { enabled: !!usherId, queryKey: getGetUsherQueryKey(usherId) as any }
+    query: { enabled: !!usherId, queryKey: getGetUsherQueryKey(usherId) as any, refetchInterval: 60_000 }
   });
 
   const { data: ratingConfig } = useGetRatingConfig();
@@ -189,6 +204,33 @@ export default function UsherDetails() {
   });
 
   const { mutate: updateDocStatus, isPending: isUpdatingDoc } = useUpdateUsherDocumentStatus();
+
+  const handleDeleteUsher = async () => {
+    try {
+      setIsDeleting(true);
+      const token = getAuthToken();
+      const baseUrl = import.meta.env.VITE_API_URL?.replace(/\/+$/, '') || '';
+      const res = await fetch(`${baseUrl}/api/ushers/${usherId}`, {
+        method: 'DELETE',
+        credentials: 'include',
+        headers: token ? { Authorization: `Bearer ${token}` } : {},
+      });
+      if (!res.ok) {
+        const err = await res.json().catch(() => ({}));
+        throw new Error(err.error || 'Failed to delete usher');
+      }
+      queryClient.invalidateQueries({ queryKey: getListUshersQueryKey() as any });
+      toast({ title: "Usher Deleted", description: "The usher has been permanently removed." });
+      setLocation('/ushers');
+    } catch (err: any) {
+      toast({
+        variant: "destructive",
+        title: "Delete Failed",
+        description: err?.message || "Failed to delete usher",
+      });
+      setIsDeleting(false);
+    }
+  };
 
   const handleUpdateDocStatus = (docId: number, status: 'approved' | 'rejected') => {
     updateDocStatus(
@@ -346,6 +388,39 @@ export default function UsherDetails() {
               Re-Approve
             </Button>
           )}
+          {isSuper && (
+            <AlertDialog>
+              <AlertDialogTrigger asChild>
+                <Button
+                  size="sm"
+                  variant="destructive"
+                  disabled={isUpdating || isDeleting}
+                >
+                  {isDeleting ? <Loader2 className="w-4 h-4 mr-1 animate-spin" /> : <Trash2 className="w-4 h-4 mr-1" />}
+                  Delete
+                </Button>
+              </AlertDialogTrigger>
+              <AlertDialogContent>
+                <AlertDialogHeader>
+                  <AlertDialogTitle>Delete Usher Permanently</AlertDialogTitle>
+                  <AlertDialogDescription>
+                    Are you sure you want to permanently delete <strong>{usher.fullName}</strong> ({usher.email})?
+                    This removes their account, assignments, payouts, ratings, and uploaded files and cannot be undone.
+                  </AlertDialogDescription>
+                </AlertDialogHeader>
+                <AlertDialogFooter>
+                  <AlertDialogCancel disabled={isDeleting}>Cancel</AlertDialogCancel>
+                  <AlertDialogAction
+                    className="bg-destructive text-destructive-foreground hover:bg-destructive/90"
+                    disabled={isDeleting}
+                    onClick={handleDeleteUsher}
+                  >
+                    Delete Permanently
+                  </AlertDialogAction>
+                </AlertDialogFooter>
+              </AlertDialogContent>
+            </AlertDialog>
+          )}
         </div>
       </div>
 
@@ -353,12 +428,12 @@ export default function UsherDetails() {
       <Card className="overflow-hidden">
         <CardContent className="p-6">
           <div className="flex flex-col sm:flex-row items-start sm:items-center gap-6">
-            <Avatar className="w-24 h-24 border-4 border-background shadow-md">
-              <AvatarImage src={getImageUrl(usher.profilePhotoKey) || undefined} />
-              <AvatarFallback className="text-2xl font-bold bg-primary/10 text-primary">
-                {usher.fullName?.charAt(0) || "U"}
-              </AvatarFallback>
-            </Avatar>
+            <UsherPhotoPreview
+              fullName={usher.fullName}
+              photoUrl={getImageUrl(usher.profilePhotoKey) || usher.profilePhotoUrl}
+              avatarClassName="h-24 w-24 border-4 border-background shadow-md"
+              fallbackClassName="text-2xl font-bold"
+            />
 
             <div className="space-y-1 flex-1">
               <div className="flex items-center gap-3">
@@ -451,6 +526,16 @@ export default function UsherDetails() {
           </CardHeader>
           <CardContent className="space-y-4">
             <div className="flex items-center gap-3 text-sm">
+              <span className="font-medium">Additional Photo</span>
+              {usher.additionalPhotoKey
+                ? <UsherPhotoPreview
+                    fullName={usher.fullName}
+                    photoUrl={getImageUrl(usher.additionalPhotoKey)}
+                    photoLabel="Additional photo"
+                  />
+                : <span className="text-muted-foreground">Not provided</span>}
+            </div>
+            <div className="flex items-center gap-3 text-sm">
               <Mail className="w-4 h-4 text-muted-foreground shrink-0" />
               <div>
                 <p className="text-xs text-muted-foreground">Email</p>
@@ -476,6 +561,10 @@ export default function UsherDetails() {
               <h4 className="text-sm font-semibold tracking-tight">Physical Attributes & Languages</h4>
               
               <div className="grid grid-cols-2 gap-4">
+                <div>
+                  <p className="text-xs text-muted-foreground">Age</p>
+                  <p className="text-sm font-medium">{usher.age == null ? "Not available" : usher.age + " years"}</p>
+                </div>
                 <div>
                   <p className="text-xs text-muted-foreground">Gender</p>
                   <p className="text-sm font-medium capitalize">{usher.gender || 'Not specified'}</p>
@@ -512,6 +601,24 @@ export default function UsherDetails() {
                   <p className="text-sm font-medium text-muted-foreground">None specified</p>
                 )}
               </div>
+            </div>
+
+            <div className="grid grid-cols-1 sm:grid-cols-2 gap-4 border-t pt-4">
+              {[
+                ["Weight", usher.weight == null ? null : usher.weight + " kg"],
+                ["Blood Type", usher.bloodType === "unknown" ? "Unknown" : usher.bloodType],
+                ["SOS Mobile Number (Family)", usher.sosMobileNumber],
+                ["Full Time Job", usher.fullTimeJob],
+                ["Car Available", usher.carAvailable == null ? null : usher.carAvailable ? "Yes" : "No"],
+                ["School", usher.school],
+                ["University", usher.university],
+                ["Major", usher.major],
+              ].map(([label, value]) => (
+                <div key={label} className="min-w-0">
+                  <p className="text-xs text-muted-foreground">{label}</p>
+                  <p className="text-sm font-medium break-words">{value || "Not provided"}</p>
+                </div>
+              ))}
             </div>
 
             {usher.paymentMethod && (

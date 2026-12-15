@@ -81,6 +81,21 @@ export interface LoginInput {
   password: string;
 }
 
+export type UsherRegistrationBloodType = typeof UsherRegistrationBloodType[keyof typeof UsherRegistrationBloodType] | null;
+
+
+export const UsherRegistrationBloodType = {
+  'A+': 'A+',
+  'A-': 'A-',
+  'B+': 'B+',
+  'B-': 'B-',
+  'AB+': 'AB+',
+  'AB-': 'AB-',
+  'O+': 'O+',
+  'O-': 'O-',
+  unknown: 'unknown',
+} as const;
+
 export type UsherRegistrationGender = typeof UsherRegistrationGender[keyof typeof UsherRegistrationGender];
 
 
@@ -98,6 +113,27 @@ export const UsherRegistrationPaymentMethod = {
 } as const;
 
 export interface UsherRegistration {
+  dressSize?: "XXS" | "XS" | "S" | "M" | "L" | "XL" | "XXL" | "3XL" | "4XL";
+  additionalPhotoKey: string;
+  /**
+     * @minimum 1
+     * @maximum 500
+     */
+  weight?: number | null;
+  bloodType?: UsherRegistrationBloodType;
+  /** @pattern ^\+?[0-9][0-9 ()-]{6,24}$ */
+  sosMobileNumber?: string | null;
+  /**
+     * @minLength 1
+     * @maxLength 255
+     */
+  fullTimeJob?: string | null;
+  carAvailable?: boolean | null;
+  /**
+     * @minLength 1
+     * @maxLength 255
+     */
+  school?: string | null;
   fullName: string;
   fullNameArabic: string;
   gender: UsherRegistrationGender;
@@ -126,7 +162,53 @@ export interface UsherRegistration {
   paymentMethodDetails: string;
 }
 
+export type UsherProfileBloodType = typeof UsherProfileBloodType[keyof typeof UsherProfileBloodType] | null;
+
+
+export const UsherProfileBloodType = {
+  'A+': 'A+',
+  'A-': 'A-',
+  'B+': 'B+',
+  'B-': 'B-',
+  'AB+': 'AB+',
+  'AB-': 'AB-',
+  'O+': 'O+',
+  'O-': 'O-',
+  unknown: 'unknown',
+} as const;
+
 export interface UsherProfile {
+  additionalPhotoKey?: string | null;
+  age?: number | null;
+  /**
+     * @minLength 1
+     * @maxLength 255
+     */
+  major?: string | null;
+  /**
+     * @minLength 1
+     * @maxLength 255
+     */
+  university?: string | null;
+  /**
+     * @minimum 1
+     * @maximum 500
+     */
+  weight?: number | null;
+  bloodType?: UsherProfileBloodType;
+  /** @pattern ^\+?[0-9][0-9 ()-]{6,24}$ */
+  sosMobileNumber?: string | null;
+  /**
+     * @minLength 1
+     * @maxLength 255
+     */
+  fullTimeJob?: string | null;
+  carAvailable?: boolean | null;
+  /**
+     * @minLength 1
+     * @maxLength 255
+     */
+  school?: string | null;
   id: number;
   fullName: string;
   phone: string;
@@ -210,7 +292,52 @@ export interface CurrentUser {
   status?: string | null;
 }
 
+export type UsherUpdateBloodType = typeof UsherUpdateBloodType[keyof typeof UsherUpdateBloodType] | null;
+
+
+export const UsherUpdateBloodType = {
+  'A+': 'A+',
+  'A-': 'A-',
+  'B+': 'B+',
+  'B-': 'B-',
+  'AB+': 'AB+',
+  'AB-': 'AB-',
+  'O+': 'O+',
+  'O-': 'O-',
+  unknown: 'unknown',
+} as const;
+
 export interface UsherUpdate {
+  additionalPhotoKey?: string;
+  /**
+     * @minLength 1
+     * @maxLength 255
+     */
+  major?: string | null;
+  /**
+     * @minLength 1
+     * @maxLength 255
+     */
+  university?: string | null;
+  /**
+     * @minimum 1
+     * @maximum 500
+     */
+  weight?: number | null;
+  bloodType?: UsherUpdateBloodType;
+  /** @pattern ^\+?[0-9][0-9 ()-]{6,24}$ */
+  sosMobileNumber?: string | null;
+  /**
+     * @minLength 1
+     * @maxLength 255
+     */
+  fullTimeJob?: string | null;
+  carAvailable?: boolean | null;
+  /**
+     * @minLength 1
+     * @maxLength 255
+     */
+  school?: string | null;
   fullName?: string;
   phone?: string;
   email?: string;

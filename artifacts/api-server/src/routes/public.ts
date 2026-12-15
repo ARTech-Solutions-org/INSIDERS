@@ -1,3 +1,4 @@
+import { sharedProfilePhoto } from "../lib/upload-access.js";
 import { Router } from "express";
 import { db, eventFeedbackLinksTable, eventsTable, eventTeamsTable, eventAssignmentsTable, ushersTable, eventFeedbackTable } from "@workspace/db";
 import { eq, and, isNull, inArray } from "drizzle-orm";
@@ -44,30 +45,31 @@ router.get("/feedback/:token", async (req, res) => {
         inArray(eventAssignmentsTable.status, ["checked_in", "completed"])
       )
     );
-  const ushers = await db.select().from(ushersTable);
+  const usherIds = [...new Set(assignments.map(a => a.usherId))];
+  const ushers = usherIds.length ? await db.select({
+    id: ushersTable.id,
+    fullName: ushersTable.fullName,
+    profilePhotoKey: ushersTable.profilePhotoKey,
+    profilePhotoUrl: ushersTable.profilePhotoUrl,
+  }).from(ushersTable).where(inArray(ushersTable.id, usherIds)) : [];
+  const roster = new Map(await Promise.all(ushers.map(async u => [
+    u.id,
+    { id: u.id, name: u.fullName, photoUrl: await sharedProfilePhoto(u.profilePhotoKey, u.profilePhotoUrl) },
+  ] as const)));
+  const renderUsher = ({ usherId }: (typeof assignments)[number]) =>
+    roster.get(usherId) ?? { id: usherId, name: "Unknown", photoUrl: null };
 
-  const teamsWithUshers = teams.map(t => {
-    const teamAssignments = assignments.filter(a => a.eventTeamId === t.id);
-    const teamUshers = teamAssignments.map(a => {
-      const u = ushers.find(u => u.id === a.usherId);
-      return { id: a.usherId, name: u?.fullName || "Unknown", photoUrl: u?.profilePhotoUrl || null };
-    });
-    return { id: t.id, name: t.name, ushers: teamUshers };
-  });
-
-  const unassignedAssignments = assignments.filter(a => !a.eventTeamId);
-  if (unassignedAssignments.length > 0) {
-    const unassignedUshers = unassignedAssignments.map(a => {
-      const u = ushers.find(u => u.id === a.usherId);
-      return { id: a.usherId, name: u?.fullName || "Unknown", photoUrl: u?.profilePhotoUrl || null };
-    });
-    teamsWithUshers.push({
-      id: 0,
-      name: "General",
-      ushers: unassignedUshers
-    });
+  const teamsWithUshers = teams.map(t => ({
+    id: t.id,
+    name: t.name,
+    ushers: assignments.filter(a => a.eventTeamId === t.id).map(renderUsher),
+  }));
+  const unassigned = assignments.filter(a => !a.eventTeamId);
+  if (unassigned.length) {
+    teamsWithUshers.push({ id: 0, name: "General", ushers: unassigned.map(renderUsher) });
   }
 
+  res.set("Cache-Control", "private, no-store");
   res.json({
     id: event.id,
     title: event.title,

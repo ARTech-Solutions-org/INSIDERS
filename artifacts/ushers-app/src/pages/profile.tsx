@@ -1,4 +1,5 @@
-import React, { useState, useEffect } from 'react';
+import { CompletePersonalDetails } from '@/components/complete-personal-details';
+import React, { useState, useEffect, useRef } from 'react';
 import {
   useGetMyUsherProfile,
   useUpdateMyUsherProfile,
@@ -15,11 +16,13 @@ import {
 } from '@workspace/api-client-react';
 import { useQueryClient } from '@tanstack/react-query';
 import { clearAuthToken } from '@/lib/auth';
+import { uploadToR2, getImageUrl, resolveMediaUrl } from '@/lib/uploads';
 import { useLocation, Link } from 'wouter';
-import { User, Phone, Mail, CreditCard, ChevronRight, LogOut, Star, CheckCircle2, Shield, Settings, Plus, X, Calendar as CalendarIcon, Pencil, Trash2 } from 'lucide-react';
+import { User, Phone, Mail, CreditCard, ChevronRight, LogOut, Star, CheckCircle2, Shield, Settings, Plus, X, Calendar as CalendarIcon, Pencil, Trash2, ImageIcon, Maximize2 } from 'lucide-react';
+import { Avatar, AvatarFallback, AvatarImage } from '@/components/ui/avatar';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
-import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogTrigger } from '@/components/ui/dialog';
+import { Dialog, DialogContent, DialogDescription, DialogHeader, DialogTitle, DialogTrigger } from '@/components/ui/dialog';
 import { toast } from 'sonner';
 import { Skeleton } from '@/components/ui/skeleton';
 import { MultiSelectDropdown } from '@/components/ui/multi-select-dropdown';
@@ -27,37 +30,10 @@ import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@
 import { format, addDays } from 'date-fns';
 import { ImageCropper } from '@/components/ui/image-cropper';
 
-const uploadToR2 = async (file: File, type: string) => {
-  const baseUrl = import.meta.env.VITE_API_URL?.replace(/\/+$/, '') || '';
-  const res = await fetch(`${baseUrl}/api/uploads/presigned-url`, {
-    method: 'POST',
-    headers: { 'Content-Type': 'application/json' },
-    body: JSON.stringify({ filename: file.name, contentType: file.type, type })
-  });
-  if (!res.ok) throw new Error('Failed to get upload URL');
-  const { url, key } = await res.json();
-  
-  const uploadRes = await fetch(url, {
-    method: 'PUT',
-    headers: { 'Content-Type': file.type },
-    body: file
-  });
-  if (!uploadRes.ok) throw new Error('Failed to upload file');
-  
-  // Return the read url
-  return { url: `${baseUrl}/api/uploads/read?key=${encodeURIComponent(key)}`, key };
-};
-
-const getImageUrl = (key?: string | null) => {
-  if (!key) return undefined;
-  const baseUrl = import.meta.env.VITE_API_URL?.replace(/\/+$/, '') || '';
-  return `${baseUrl}/api/uploads/read?key=${encodeURIComponent(key)}`;
-};
-
 const COMMON_LANGUAGES = ['Arabic', 'English', 'French', 'German', 'Spanish', 'Italian'];
 
 const CLOTHING_SIZES = ["XXS", "XS", "S", "M", "L", "XL", "XXL", "3XL", "4XL"];
-const SHOE_SIZES = Array.from({ length: 14 }, (_, i) => (35 + i).toString());
+const SHOE_SIZES = Array.from({ length: 16 }, (_, i) => (35 + i).toString());
 const PANTS_SIZES = Array.from({ length: 27 }, (_, i) => (28 + i).toString());
 
 export default function Profile() {
@@ -68,6 +44,26 @@ export default function Profile() {
   const { data: availabilities } = useListMyAvailability({ from: format(new Date(), 'yyyy-MM-dd'), to: format(addDays(new Date(), 7), 'yyyy-MM-dd') });
 
   const updateMutation = useUpdateMyUsherProfile();
+  const [isSavingAdditionalPhoto, setIsSavingAdditionalPhoto] = useState(false);
+  const additionalPhotoInput = useRef<HTMLInputElement>(null);
+
+  async function saveAdditionalPhoto(file: File) {
+    if (!/^image\/(jpeg|png|webp)$/.test(file.type) || !file.size || file.size > 10 * 1024 * 1024) {
+      toast.error('Choose a JPEG, PNG or WebP image up to 10 MB.');
+      return;
+    }
+    setIsSavingAdditionalPhoto(true);
+    try {
+      const uploaded = await uploadToR2(file, 'additionalPhoto');
+      const updated = await updateMutation.mutateAsync({ data: { additionalPhotoKey: uploaded.key } });
+      queryClient.setQueryData(getGetMyUsherProfileQueryKey(), updated);
+      toast.success('Additional photo saved');
+    } catch (error) {
+      toast.error(error instanceof Error ? error.message : 'Could not save the additional photo.');
+    } finally {
+      setIsSavingAdditionalPhoto(false);
+    }
+  }
   const logoutMutation = useLogout();
   const addSkillMutation = useAddMySkill();
   const deleteSkillMutation = useDeleteMySkill();
@@ -253,6 +249,8 @@ export default function Profile() {
 
   if (!profile) return null;
 
+  const additionalPhotoUrl = getImageUrl(profile.additionalPhotoKey);
+
   return (
     <div className="pb-8 relative min-h-screen">
       <div className="pt-6 pb-8 px-5 relative">
@@ -261,15 +259,25 @@ export default function Profile() {
       </div>
 
       <div className="px-5 relative z-10 space-y-5">
+        <CompletePersonalDetails />
         {/* Profile Card */}
         <div className="bg-card border border-border rounded-2xl p-6 flex flex-col items-center relative overflow-hidden shadow-sm">
           <div className="w-24 h-24 rounded-full bg-muted border-4 border-background mb-4 flex items-center justify-center overflow-hidden shadow-sm relative z-10 group">
             {newProfilePhoto ? (
                <img src={URL.createObjectURL(newProfilePhoto)} alt="New Photo" className="w-full h-full object-cover" />
-            ) : profile.profilePhotoKey ? (
-              <img src={getImageUrl(profile.profilePhotoKey)} alt={profile.fullName} className="w-full h-full object-cover" />
-            ) : profile.profilePhotoUrl ? (
-              <img src={profile.profilePhotoUrl} alt={profile.fullName} className="w-full h-full object-cover" />
+            ) : resolveMediaUrl(profile.profilePhotoUrl, profile.profilePhotoKey) ? (
+              <img
+                src={resolveMediaUrl(profile.profilePhotoUrl, profile.profilePhotoKey)}
+                alt={profile.fullName}
+                className="w-full h-full object-cover"
+                onError={(e) => {
+                  const fallback = getImageUrl(profile.profilePhotoKey);
+                  if (fallback && e.currentTarget.src !== fallback && !e.currentTarget.dataset.retried) {
+                    e.currentTarget.dataset.retried = '1';
+                    e.currentTarget.src = fallback;
+                  }
+                }}
+              />
             ) : (
               <User className="w-10 h-10 text-muted-foreground" />
             )}
@@ -477,6 +485,61 @@ export default function Profile() {
           )}
 
         </div>
+
+        <section aria-labelledby="additional-photo-heading" className="flex items-center gap-4 rounded-2xl border border-border bg-card p-4 shadow-sm">
+          {additionalPhotoUrl ? (
+            <Dialog>
+              <DialogTrigger asChild>
+                <button
+                  type="button"
+                  aria-label="View additional photo"
+                  className="relative shrink-0 rounded-xl focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2"
+                >
+                  <Avatar className="h-24 w-20 rounded-xl border border-border bg-muted">
+                    <AvatarImage src={additionalPhotoUrl} alt="" className="object-cover" />
+                    <AvatarFallback className="rounded-none bg-muted text-muted-foreground">
+                      <ImageIcon className="h-5 w-5" aria-hidden="true" />
+                    </AvatarFallback>
+                  </Avatar>
+                  <span className="absolute bottom-1.5 right-1.5 rounded-md bg-black/65 p-1.5 text-white">
+                    <Maximize2 className="h-3.5 w-3.5" aria-hidden="true" />
+                  </span>
+                </button>
+              </DialogTrigger>
+              <DialogContent className="w-[calc(100%-2rem)] rounded-2xl p-4">
+                <DialogHeader className="pr-7 text-left">
+                  <DialogTitle>Additional Photo</DialogTitle>
+                  <DialogDescription className="sr-only">Full view of your additional photo</DialogDescription>
+                </DialogHeader>
+                <img src={additionalPhotoUrl} alt="Your additional photo" className="max-h-[65vh] w-full rounded-xl bg-muted object-contain" />
+              </DialogContent>
+            </Dialog>
+          ) : (
+            <div className="grid h-24 w-20 shrink-0 place-items-center rounded-xl border border-dashed border-border bg-muted/50 text-muted-foreground" aria-hidden="true">
+              <ImageIcon className="h-6 w-6" />
+            </div>
+          )}
+          <div className="min-w-0 space-y-2">
+            <h2 id="additional-photo-heading" className="brand-display text-lg uppercase tracking-wide">Additional Photo</h2>
+            {!additionalPhotoUrl && <p className="text-xs text-muted-foreground">Choose a different photo from your profile photo. Up to 10 MB.</p>}
+            <Button type="button" variant="outline" disabled={isSavingAdditionalPhoto} onClick={() => additionalPhotoInput.current?.click()}>
+              {additionalPhotoUrl ? <Pencil aria-hidden="true" /> : <Plus aria-hidden="true" />}
+              {isSavingAdditionalPhoto ? 'Saving photo…' : additionalPhotoUrl ? 'Change photo' : 'Add photo'}
+            </Button>
+            <input
+              ref={additionalPhotoInput}
+              type="file"
+              accept="image/jpeg,image/png,image/webp"
+              disabled={isSavingAdditionalPhoto}
+              hidden
+              onChange={(event) => {
+                const file = event.currentTarget.files?.[0];
+                event.currentTarget.value = '';
+                if (file) void saveAdditionalPhoto(file);
+              }}
+            />
+          </div>
+        </section>
 
         {/* Skills */}
         <div className="bg-card border border-border rounded-2xl p-5 shadow-sm">

@@ -17,9 +17,19 @@ export function useRealtimeSync() {
       withCredentials: true,
     });
 
-    eventSource.onopen = () => {
-      console.log("[SSE] Connected to Realtime Sync");
+    const refresh = () => {
+      void queryClient.invalidateQueries({ queryKey: getListEventsQueryKey() });
+      void queryClient.invalidateQueries({ queryKey: getListMyAssignmentsQueryKey() });
+      void queryClient.invalidateQueries({ queryKey: ["/ushers/me/profile"] });
+      void queryClient.invalidateQueries({ queryKey: ["events"] });
+      void queryClient.invalidateQueries({
+        predicate: ({ queryKey: [key] }) => typeof key === "string" && key.startsWith("/api/events/"),
+      });
     };
+    eventSource.onopen = refresh;
+    const polling = import.meta.env.VITE_REALTIME_POLLING === "true"
+      ? window.setInterval(refresh, 30000)
+      : undefined;
 
     const handleEventUpdate = (event: MessageEvent) => {
       try {
@@ -54,6 +64,7 @@ export function useRealtimeSync() {
     return () => {
       console.log("[SSE] Disconnecting");
       eventSource.close();
+      window.clearInterval(polling);
     };
   }, [queryClient]);
 }

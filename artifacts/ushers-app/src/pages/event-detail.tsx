@@ -26,6 +26,7 @@ import { Button } from '@/components/ui/button';
 import { Skeleton } from '@/components/ui/skeleton';
 import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogDescription, DialogFooter, DialogClose } from '@/components/ui/dialog';
 import { EventChatViewer } from '@/components/EventChatViewer';
+import { uploadToR2, getImageUrl } from '@/lib/uploads';
 
 
 
@@ -56,33 +57,6 @@ class ErrorBoundary extends React.Component<any, { hasError: boolean; error: any
     return this.props.children;
   }
 }
-
-const uploadToR2 = async (file: File, type: string) => {
-  const baseUrl = import.meta.env.VITE_API_URL?.replace(/\/+$/, '') || '';
-  const res = await fetch(`${baseUrl}/api/uploads/presigned-url`, {
-    method: 'POST',
-    headers: { 'Content-Type': 'application/json' },
-    body: JSON.stringify({ filename: file.name, contentType: file.type, type })
-  });
-  if (!res.ok) {
-    const errorData = await res.json().catch(() => ({}));
-    throw new Error(errorData.error || 'Failed to get upload URL');
-  }
-  const { url, key } = await res.json();
-  const uploadRes = await fetch(url, {
-    method: 'PUT',
-    headers: { 'Content-Type': file.type },
-    body: file
-  });
-  if (!uploadRes.ok) throw new Error('Failed to upload file to R2');
-  return { url: url.split('?')[0], key };
-};
-
-const getImageUrl = (key?: string | null) => {
-  if (!key) return undefined;
-  const baseUrl = import.meta.env.VITE_API_URL?.replace(/\/+$/, '') || '';
-  return `${baseUrl}/api/uploads/read?key=${encodeURIComponent(key)}`;
-};
 
 export default function EventDetail() {
   const [, params] = useRoute('/events/:id');
@@ -298,7 +272,7 @@ export default function EventDetail() {
     let photoKey: string | null = null;
     try {
       toast.loading('Uploading selfie...', { id: 'selfie-upload' });
-      const res = await uploadToR2(file, 'profilePhoto');
+      const res = await uploadToR2(file, 'checkinPhoto');
       photoKey = res.key;
       toast.success('Selfie uploaded', { id: 'selfie-upload' });
     } catch (err: any) {

@@ -1,5 +1,6 @@
+import { useInfiniteQuery } from "@tanstack/react-query";
 import { useState } from "react";
-import { useListUshers, useUpdateUsherStatus } from "@workspace/api-client-react";
+import { listUshers, getListUshersQueryKey, useUpdateUsherStatus, useGetMe } from "@workspace/api-client-react";
 import { Link } from "wouter";
 import {
   Table,
@@ -12,8 +13,8 @@ import {
 import { Input } from "@/components/ui/input";
 import { Button } from "@/components/ui/button";
 import { Badge } from "@/components/ui/badge";
-import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar";
-import { Search, MoreVertical, Eye, CheckCircle, XCircle, Download, Star } from "lucide-react";
+import { UsherPhotoPreview } from "@/components/usher-photo-preview";
+import { Search, MoreVertical, Eye, CheckCircle, XCircle, Download, Star, Trash2 } from "lucide-react";
 import {
   DropdownMenu,
   DropdownMenuContent,
@@ -22,9 +23,20 @@ import {
   DropdownMenuSeparator,
   DropdownMenuTrigger,
 } from "@/components/ui/dropdown-menu";
+import {
+  AlertDialog,
+  AlertDialogAction,
+  AlertDialogCancel,
+  AlertDialogContent,
+  AlertDialogDescription,
+  AlertDialogFooter,
+  AlertDialogHeader,
+  AlertDialogTitle,
+} from "@/components/ui/alert-dialog";
 import { Tooltip, TooltipContent, TooltipTrigger, TooltipProvider } from "@/components/ui/tooltip";
 import { format } from "date-fns";
 import { useToast } from "@/hooks/use-toast";
+import { getAuthToken } from "@/lib/auth";
 
 const getImageUrl = (key?: string | null) => {
   if (!key) return undefined;
@@ -35,13 +47,26 @@ const getImageUrl = (key?: string | null) => {
 export default function Ushers() {
   const [search, setSearch] = useState("");
   const [status, setStatus] = useState<string>("");
+  const [usherToDelete, setUsherToDelete] = useState<{ id: number; fullName: string; email: string } | null>(null);
+  const [isDeleting, setIsDeleting] = useState(false);
   const { toast } = useToast();
+  const { data: me } = useGetMe();
+  const isSuper = me?.type === "admin" && me?.role === "super_admin";
   
-  const { data, isLoading, refetch } = useListUshers({ 
-    search: search || undefined,
-    status: status || undefined 
+  const filters = { search: search || undefined, status: status || undefined };
+  const { data: pages, isLoading, isError, refetch, fetchNextPage, hasNextPage, isFetching } = useInfiniteQuery({
+    queryKey: [...getListUshersQueryKey(filters), "infinite"],
+    queryFn: ({ pageParam, signal }) => listUshers({ ...filters, page: pageParam, limit: 20 }, { signal }),
+    initialPageParam: 1,
+    getNextPageParam: (lastPage, allPages) =>
+      allPages.reduce((count, page) => count + page.data.length, 0) < lastPage.total ? allPages.length + 1 : undefined,
+    refetchInterval: 60_000,
   });
-  
+  const data = {
+    data: Array.from(new Map(pages?.pages.flatMap(page => page.data).map(usher => [usher.id, usher]) ?? []).values()),
+    total: pages?.pages[0]?.total ?? 0,
+  };
+
   const { mutate: updateStatus } = useUpdateUsherStatus({
     mutation: {
       onSuccess: () => {
@@ -52,6 +77,38 @@ export default function Ushers() {
   });
 
   const [isExporting, setIsExporting] = useState(false);
+
+  const handleDeleteUsher = async () => {
+    if (!usherToDelete) return;
+    try {
+      setIsDeleting(true);
+      const baseUrl = import.meta.env.VITE_API_URL?.replace(/\/+$/, '') || '';
+      const token = getAuthToken();
+      const res = await fetch(`${baseUrl}/api/ushers/${usherToDelete.id}`, {
+        method: 'DELETE',
+        credentials: 'include',
+        headers: token ? { Authorization: `Bearer ${token}` } : {},
+      });
+      if (!res.ok) {
+        const err = await res.json().catch(() => ({}));
+        throw new Error(err.error || 'Failed to delete usher');
+      }
+      toast({
+        title: "Usher Deleted",
+        description: `${usherToDelete.fullName} has been permanently removed.`,
+      });
+      setUsherToDelete(null);
+      refetch();
+    } catch (error: any) {
+      toast({
+        title: "Delete failed",
+        description: error?.message || "Could not delete usher",
+        variant: "destructive",
+      });
+    } finally {
+      setIsDeleting(false);
+    }
+  };
 
   const handleExport = async () => {
     try {
@@ -146,6 +203,7 @@ export default function Ushers() {
                 <TableHead>Name</TableHead>
                 <TableHead>Contact</TableHead>
                 <TableHead>National ID</TableHead>
+                <TableHead>Age</TableHead>
                 <TableHead>Status</TableHead>
                 <TableHead>Rating</TableHead>
                 <TableHead>Joined</TableHead>
@@ -155,13 +213,13 @@ export default function Ushers() {
             <TableBody>
               {isLoading ? (
                 <TableRow>
-                  <TableCell colSpan={7} className="h-24 text-center text-muted-foreground">
+                  <TableCell colSpan={8} className="h-24 text-center text-muted-foreground">
                     Loading ushers...
                   </TableCell>
                 </TableRow>
               ) : data?.data?.length === 0 ? (
                 <TableRow>
-                  <TableCell colSpan={7} className="h-24 text-center text-muted-foreground">
+                  <TableCell colSpan={8} className="h-24 text-center text-muted-foreground">
                     No ushers found.
                   </TableCell>
                 </TableRow>
@@ -170,12 +228,7 @@ export default function Ushers() {
                   <TableRow key={usher.id}>
                     <TableCell>
                       <div className="flex items-center gap-3">
-                        <Avatar className="h-9 w-9">
-                          <AvatarImage src={getImageUrl(usher.profilePhotoKey) || undefined} />
-                          <AvatarFallback className="bg-primary/10 text-primary">
-                            {usher.fullName.charAt(0)}
-                          </AvatarFallback>
-                        </Avatar>
+<UsherPhotoPreview fullName={usher.fullName} photoUrl={getImageUrl(usher.profilePhotoKey) || usher.profilePhotoUrl} />
                         <div className="font-medium">{usher.fullName}</div>
                       </div>
                     </TableCell>
@@ -188,6 +241,7 @@ export default function Ushers() {
                     <TableCell className="text-sm text-muted-foreground">
                       {usher.nationalIdNumber}
                     </TableCell>
+                    <TableCell>{usher.age ?? "—"}</TableCell>
                     <TableCell>
                       {getStatusBadge(usher.status || undefined)}
                     </TableCell>
@@ -256,6 +310,24 @@ export default function Ushers() {
                               Suspend (Set Pending)
                             </DropdownMenuItem>
                           )}
+                          {isSuper && (
+                            <>
+                              <DropdownMenuSeparator />
+                              <DropdownMenuItem
+                                className="cursor-pointer text-destructive focus:bg-destructive/10 focus:text-destructive"
+                                onClick={() =>
+                                  setUsherToDelete({
+                                    id: usher.id,
+                                    fullName: usher.fullName,
+                                    email: usher.email,
+                                  })
+                                }
+                              >
+                                <Trash2 className="w-4 h-4 mr-2" />
+                                Delete Usher
+                              </DropdownMenuItem>
+                            </>
+                          )}
                         </DropdownMenuContent>
                       </DropdownMenu>
                     </TableCell>
@@ -266,9 +338,37 @@ export default function Ushers() {
           </Table>
         </div>
         <div className="p-4 border-t border-border bg-muted/20 text-xs text-muted-foreground flex justify-between items-center">
-          <span>Showing {data?.data?.length || 0} of {data?.total || 0} ushers</span>
+          <span>Showing {data.data.length} of {data.total} ushers</span>
+          {isError && <span role="alert">Could not load ushers. <button className="underline" onClick={() => refetch()}>Retry</button></span>}
+          {hasNextPage && (
+            <Button variant="outline" size="sm" onClick={() => fetchNextPage()} disabled={isFetching}>
+              {isFetching ? "Loading..." : "Show more"}
+            </Button>
+          )}
         </div>
       </div>
+
+      <AlertDialog open={!!usherToDelete} onOpenChange={(open) => !open && !isDeleting && setUsherToDelete(null)}>
+        <AlertDialogContent>
+          <AlertDialogHeader>
+            <AlertDialogTitle>Delete Usher Permanently</AlertDialogTitle>
+            <AlertDialogDescription>
+              Are you sure you want to permanently delete <strong>{usherToDelete?.fullName}</strong> ({usherToDelete?.email})?
+              This removes their account, assignments, payouts, ratings, and uploaded files and cannot be undone.
+            </AlertDialogDescription>
+          </AlertDialogHeader>
+          <AlertDialogFooter>
+            <AlertDialogCancel disabled={isDeleting}>Cancel</AlertDialogCancel>
+            <AlertDialogAction
+              className="bg-destructive text-destructive-foreground hover:bg-destructive/90"
+              disabled={isDeleting}
+              onClick={handleDeleteUsher}
+            >
+              {isDeleting ? "Deleting..." : "Delete Permanently"}
+            </AlertDialogAction>
+          </AlertDialogFooter>
+        </AlertDialogContent>
+      </AlertDialog>
     </div>
   );
 }

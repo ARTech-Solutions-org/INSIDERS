@@ -18,12 +18,30 @@ export const GetHealthResponse = zod.object({
 /**
  * @summary Register a new usher
  */
+
+export const registerUsherBodyWeightMax = 500;
+
+export const registerUsherBodySosMobileNumberRegExp = new RegExp('^\\+?[0-9][0-9 ()-]{6,24}$');
+export const registerUsherBodyFullTimeJobMax = 255;
+
+export const registerUsherBodySchoolMax = 255;
+
+
+
 export const RegisterUsherBody = zod.object({
+  "dressSize": zod.enum(["XXS", "XS", "S", "M", "L", "XL", "XXL", "3XL", "4XL"]).optional(),
+  "additionalPhotoKey": zod.string().min(1),
+  "weight": zod.number().min(1).max(registerUsherBodyWeightMax).nullish(),
+  "bloodType": zod.enum(['A+', 'A-', 'B+', 'B-', 'AB+', 'AB-', 'O+', 'O-', 'unknown']).nullish(),
+  "sosMobileNumber": zod.string().regex(registerUsherBodySosMobileNumberRegExp).nullish(),
+  "fullTimeJob": zod.string().min(1).max(registerUsherBodyFullTimeJobMax).nullish(),
+  "carAvailable": zod.boolean().nullish(),
+  "school": zod.string().min(1).max(registerUsherBodySchoolMax).nullish(),
   "fullName": zod.string(),
   "fullNameArabic": zod.string(),
   "gender": zod.enum(['male', 'female']),
   "dateOfBirth": zod.coerce.date(),
-  "height": zod.number().int(),
+  "height": zod.int(),
   "university": zod.string(),
   "major": zod.string(),
   "languages": zod.array(zod.string()),
@@ -33,7 +51,7 @@ export const RegisterUsherBody = zod.object({
   "pantsSize": zod.string(),
   "shortsSize": zod.string(),
   "phone": zod.string(),
-  "email": zod.string().email(),
+  "email": zod.email(),
   "nationalIdNumber": zod.string(),
   "password": zod.string(),
   "nationalIdDocUrl": zod.string(),
@@ -47,10 +65,33 @@ export const RegisterUsherBody = zod.object({
   "paymentMethodDetails": zod.string()
 })
 
+export const registerUsherResponseUsherMajorMax = 255;
+
+export const registerUsherResponseUsherUniversityMax = 255;
+
+export const registerUsherResponseUsherWeightMax = 500;
+
+export const registerUsherResponseUsherSosMobileNumberRegExp = new RegExp('^\\+?[0-9][0-9 ()-]{6,24}$');
+export const registerUsherResponseUsherFullTimeJobMax = 255;
+
+export const registerUsherResponseUsherSchoolMax = 255;
+
+
+
 export const RegisterUsherResponse = zod.object({
   "token": zod.string(),
   "usher": zod.object({
-  "id": zod.number().int(),
+  "additionalPhotoKey": zod.string().nullish(),
+  "age": zod.int().nullish(),
+  "major": zod.string().min(1).max(registerUsherResponseUsherMajorMax).nullish(),
+  "university": zod.string().min(1).max(registerUsherResponseUsherUniversityMax).nullish(),
+  "weight": zod.number().min(1).max(registerUsherResponseUsherWeightMax).nullish(),
+  "bloodType": zod.enum(['A+', 'A-', 'B+', 'B-', 'AB+', 'AB-', 'O+', 'O-', 'unknown']).nullish(),
+  "sosMobileNumber": zod.string().regex(registerUsherResponseUsherSosMobileNumberRegExp).nullish(),
+  "fullTimeJob": zod.string().min(1).max(registerUsherResponseUsherFullTimeJobMax).nullish(),
+  "carAvailable": zod.boolean().nullish(),
+  "school": zod.string().min(1).max(registerUsherResponseUsherSchoolMax).nullish(),
+  "id": zod.int(),
   "fullName": zod.string(),
   "phone": zod.string(),
   "email": zod.string(),
@@ -65,13 +106,13 @@ export const RegisterUsherResponse = zod.object({
   "shortsSize": zod.string().nullish(),
   "gender": zod.string().nullish(),
   "dateOfBirth": zod.coerce.date().nullish(),
-  "height": zod.number().int().nullish(),
+  "height": zod.int().nullish(),
   "languages": zod.array(zod.string()).nullish(),
   "status": zod.string(),
   "avgRating": zod.number(),
   "balance": zod.number(),
   "createdAt": zod.coerce.date(),
-  "version": zod.number().int().optional(),
+  "version": zod.int().optional(),
   "paymentMethod": zod.string().nullish(),
   "paymentMethodDetails": zod.string().nullish(),
   "profilePhotoKey": zod.string().nullish(),
@@ -92,14 +133,37 @@ export const RegisterUsherResponse = zod.object({
  * @summary Usher login
  */
 export const LoginUsherBody = zod.object({
-  "email": zod.string().email(),
+  "email": zod.email(),
   "password": zod.string()
 })
+
+export const loginUsherResponseUsherMajorMax = 255;
+
+export const loginUsherResponseUsherUniversityMax = 255;
+
+export const loginUsherResponseUsherWeightMax = 500;
+
+export const loginUsherResponseUsherSosMobileNumberRegExp = new RegExp('^\\+?[0-9][0-9 ()-]{6,24}$');
+export const loginUsherResponseUsherFullTimeJobMax = 255;
+
+export const loginUsherResponseUsherSchoolMax = 255;
+
+
 
 export const LoginUsherResponse = zod.object({
   "token": zod.string(),
   "usher": zod.object({
-  "id": zod.number().int(),
+  "additionalPhotoKey": zod.string().nullish(),
+  "age": zod.int().nullish(),
+  "major": zod.string().min(1).max(loginUsherResponseUsherMajorMax).nullish(),
+  "university": zod.string().min(1).max(loginUsherResponseUsherUniversityMax).nullish(),
+  "weight": zod.number().min(1).max(loginUsherResponseUsherWeightMax).nullish(),
+  "bloodType": zod.enum(['A+', 'A-', 'B+', 'B-', 'AB+', 'AB-', 'O+', 'O-', 'unknown']).nullish(),
+  "sosMobileNumber": zod.string().regex(loginUsherResponseUsherSosMobileNumberRegExp).nullish(),
+  "fullTimeJob": zod.string().min(1).max(loginUsherResponseUsherFullTimeJobMax).nullish(),
+  "carAvailable": zod.boolean().nullish(),
+  "school": zod.string().min(1).max(loginUsherResponseUsherSchoolMax).nullish(),
+  "id": zod.int(),
   "fullName": zod.string(),
   "phone": zod.string(),
   "email": zod.string(),
@@ -114,13 +178,13 @@ export const LoginUsherResponse = zod.object({
   "shortsSize": zod.string().nullish(),
   "gender": zod.string().nullish(),
   "dateOfBirth": zod.coerce.date().nullish(),
-  "height": zod.number().int().nullish(),
+  "height": zod.int().nullish(),
   "languages": zod.array(zod.string()).nullish(),
   "status": zod.string(),
   "avgRating": zod.number(),
   "balance": zod.number(),
   "createdAt": zod.coerce.date(),
-  "version": zod.number().int().optional(),
+  "version": zod.int().optional(),
   "paymentMethod": zod.string().nullish(),
   "paymentMethodDetails": zod.string().nullish(),
   "profilePhotoKey": zod.string().nullish(),
@@ -141,18 +205,18 @@ export const LoginUsherResponse = zod.object({
  * @summary Admin login
  */
 export const LoginAdminBody = zod.object({
-  "email": zod.string().email(),
+  "email": zod.email(),
   "password": zod.string()
 })
 
 export const LoginAdminResponse = zod.object({
   "token": zod.string(),
   "admin": zod.object({
-  "id": zod.number().int(),
+  "id": zod.int(),
   "name": zod.string(),
   "email": zod.string(),
   "role": zod.string(),
-  "createdByAdminId": zod.number().int().nullish(),
+  "createdByAdminId": zod.int().nullish(),
   "canManageFinance": zod.boolean().optional(),
   "createdAt": zod.coerce.date()
 })
@@ -164,7 +228,7 @@ export const LoginAdminResponse = zod.object({
  */
 export const GetMeResponse = zod.object({
   "type": zod.string(),
-  "id": zod.number().int(),
+  "id": zod.int(),
   "name": zod.string().optional(),
   "email": zod.string().optional(),
   "role": zod.string().nullish(),
@@ -189,9 +253,32 @@ export const ListUshersQueryParams = zod.object({
   "limit": zod.coerce.number().int().optional()
 })
 
+export const listUshersResponseDataItemMajorMax = 255;
+
+export const listUshersResponseDataItemUniversityMax = 255;
+
+export const listUshersResponseDataItemWeightMax = 500;
+
+export const listUshersResponseDataItemSosMobileNumberRegExp = new RegExp('^\\+?[0-9][0-9 ()-]{6,24}$');
+export const listUshersResponseDataItemFullTimeJobMax = 255;
+
+export const listUshersResponseDataItemSchoolMax = 255;
+
+
+
 export const ListUshersResponse = zod.object({
   "data": zod.array(zod.object({
-  "id": zod.number().int(),
+  "additionalPhotoKey": zod.string().nullish(),
+  "age": zod.int().nullish(),
+  "major": zod.string().min(1).max(listUshersResponseDataItemMajorMax).nullish(),
+  "university": zod.string().min(1).max(listUshersResponseDataItemUniversityMax).nullish(),
+  "weight": zod.number().min(1).max(listUshersResponseDataItemWeightMax).nullish(),
+  "bloodType": zod.enum(['A+', 'A-', 'B+', 'B-', 'AB+', 'AB-', 'O+', 'O-', 'unknown']).nullish(),
+  "sosMobileNumber": zod.string().regex(listUshersResponseDataItemSosMobileNumberRegExp).nullish(),
+  "fullTimeJob": zod.string().min(1).max(listUshersResponseDataItemFullTimeJobMax).nullish(),
+  "carAvailable": zod.boolean().nullish(),
+  "school": zod.string().min(1).max(listUshersResponseDataItemSchoolMax).nullish(),
+  "id": zod.int(),
   "fullName": zod.string(),
   "phone": zod.string(),
   "email": zod.string(),
@@ -206,13 +293,13 @@ export const ListUshersResponse = zod.object({
   "shortsSize": zod.string().nullish(),
   "gender": zod.string().nullish(),
   "dateOfBirth": zod.coerce.date().nullish(),
-  "height": zod.number().int().nullish(),
+  "height": zod.int().nullish(),
   "languages": zod.array(zod.string()).nullish(),
   "status": zod.string(),
   "avgRating": zod.number(),
   "balance": zod.number(),
   "createdAt": zod.coerce.date(),
-  "version": zod.number().int().optional(),
+  "version": zod.int().optional(),
   "paymentMethod": zod.string().nullish(),
   "paymentMethodDetails": zod.string().nullish(),
   "profilePhotoKey": zod.string().nullish(),
@@ -226,15 +313,38 @@ export const ListUshersResponse = zod.object({
   "lastRatingRecalcAt": zod.coerce.date().nullish(),
   "suspendedUntil": zod.coerce.date().nullish()
 })),
-  "total": zod.number().int()
+  "total": zod.int()
 })
 
 
 /**
  * @summary Get authenticated usher's profile
  */
+export const getMyUsherProfileResponseMajorMax = 255;
+
+export const getMyUsherProfileResponseUniversityMax = 255;
+
+export const getMyUsherProfileResponseWeightMax = 500;
+
+export const getMyUsherProfileResponseSosMobileNumberRegExp = new RegExp('^\\+?[0-9][0-9 ()-]{6,24}$');
+export const getMyUsherProfileResponseFullTimeJobMax = 255;
+
+export const getMyUsherProfileResponseSchoolMax = 255;
+
+
+
 export const GetMyUsherProfileResponse = zod.object({
-  "id": zod.number().int(),
+  "additionalPhotoKey": zod.string().nullish(),
+  "age": zod.int().nullish(),
+  "major": zod.string().min(1).max(getMyUsherProfileResponseMajorMax).nullish(),
+  "university": zod.string().min(1).max(getMyUsherProfileResponseUniversityMax).nullish(),
+  "weight": zod.number().min(1).max(getMyUsherProfileResponseWeightMax).nullish(),
+  "bloodType": zod.enum(['A+', 'A-', 'B+', 'B-', 'AB+', 'AB-', 'O+', 'O-', 'unknown']).nullish(),
+  "sosMobileNumber": zod.string().regex(getMyUsherProfileResponseSosMobileNumberRegExp).nullish(),
+  "fullTimeJob": zod.string().min(1).max(getMyUsherProfileResponseFullTimeJobMax).nullish(),
+  "carAvailable": zod.boolean().nullish(),
+  "school": zod.string().min(1).max(getMyUsherProfileResponseSchoolMax).nullish(),
+  "id": zod.int(),
   "fullName": zod.string(),
   "phone": zod.string(),
   "email": zod.string(),
@@ -249,13 +359,13 @@ export const GetMyUsherProfileResponse = zod.object({
   "shortsSize": zod.string().nullish(),
   "gender": zod.string().nullish(),
   "dateOfBirth": zod.coerce.date().nullish(),
-  "height": zod.number().int().nullish(),
+  "height": zod.int().nullish(),
   "languages": zod.array(zod.string()).nullish(),
   "status": zod.string(),
   "avgRating": zod.number(),
   "balance": zod.number(),
   "createdAt": zod.coerce.date(),
-  "version": zod.number().int().optional(),
+  "version": zod.int().optional(),
   "paymentMethod": zod.string().nullish(),
   "paymentMethodDetails": zod.string().nullish(),
   "profilePhotoKey": zod.string().nullish(),
@@ -274,7 +384,30 @@ export const GetMyUsherProfileResponse = zod.object({
 /**
  * @summary Update authenticated usher's profile
  */
+
+export const updateMyUsherProfileBodyMajorMax = 255;
+
+export const updateMyUsherProfileBodyUniversityMax = 255;
+
+export const updateMyUsherProfileBodyWeightMax = 500;
+
+export const updateMyUsherProfileBodySosMobileNumberRegExp = new RegExp('^\\+?[0-9][0-9 ()-]{6,24}$');
+export const updateMyUsherProfileBodyFullTimeJobMax = 255;
+
+export const updateMyUsherProfileBodySchoolMax = 255;
+
+
+
 export const UpdateMyUsherProfileBody = zod.object({
+  "additionalPhotoKey": zod.string().min(1).optional(),
+  "major": zod.string().min(1).max(updateMyUsherProfileBodyMajorMax).nullish(),
+  "university": zod.string().min(1).max(updateMyUsherProfileBodyUniversityMax).nullish(),
+  "weight": zod.number().min(1).max(updateMyUsherProfileBodyWeightMax).nullish(),
+  "bloodType": zod.enum(['A+', 'A-', 'B+', 'B-', 'AB+', 'AB-', 'O+', 'O-', 'unknown']).nullish(),
+  "sosMobileNumber": zod.string().regex(updateMyUsherProfileBodySosMobileNumberRegExp).nullish(),
+  "fullTimeJob": zod.string().min(1).max(updateMyUsherProfileBodyFullTimeJobMax).nullish(),
+  "carAvailable": zod.boolean().nullish(),
+  "school": zod.string().min(1).max(updateMyUsherProfileBodySchoolMax).nullish(),
   "fullName": zod.string().optional(),
   "phone": zod.string().optional(),
   "email": zod.string().optional(),
@@ -294,8 +427,31 @@ export const UpdateMyUsherProfileBody = zod.object({
   "shortsSize": zod.string().nullish()
 })
 
+export const updateMyUsherProfileResponseMajorMax = 255;
+
+export const updateMyUsherProfileResponseUniversityMax = 255;
+
+export const updateMyUsherProfileResponseWeightMax = 500;
+
+export const updateMyUsherProfileResponseSosMobileNumberRegExp = new RegExp('^\\+?[0-9][0-9 ()-]{6,24}$');
+export const updateMyUsherProfileResponseFullTimeJobMax = 255;
+
+export const updateMyUsherProfileResponseSchoolMax = 255;
+
+
+
 export const UpdateMyUsherProfileResponse = zod.object({
-  "id": zod.number().int(),
+  "additionalPhotoKey": zod.string().nullish(),
+  "age": zod.int().nullish(),
+  "major": zod.string().min(1).max(updateMyUsherProfileResponseMajorMax).nullish(),
+  "university": zod.string().min(1).max(updateMyUsherProfileResponseUniversityMax).nullish(),
+  "weight": zod.number().min(1).max(updateMyUsherProfileResponseWeightMax).nullish(),
+  "bloodType": zod.enum(['A+', 'A-', 'B+', 'B-', 'AB+', 'AB-', 'O+', 'O-', 'unknown']).nullish(),
+  "sosMobileNumber": zod.string().regex(updateMyUsherProfileResponseSosMobileNumberRegExp).nullish(),
+  "fullTimeJob": zod.string().min(1).max(updateMyUsherProfileResponseFullTimeJobMax).nullish(),
+  "carAvailable": zod.boolean().nullish(),
+  "school": zod.string().min(1).max(updateMyUsherProfileResponseSchoolMax).nullish(),
+  "id": zod.int(),
   "fullName": zod.string(),
   "phone": zod.string(),
   "email": zod.string(),
@@ -310,13 +466,13 @@ export const UpdateMyUsherProfileResponse = zod.object({
   "shortsSize": zod.string().nullish(),
   "gender": zod.string().nullish(),
   "dateOfBirth": zod.coerce.date().nullish(),
-  "height": zod.number().int().nullish(),
+  "height": zod.int().nullish(),
   "languages": zod.array(zod.string()).nullish(),
   "status": zod.string(),
   "avgRating": zod.number(),
   "balance": zod.number(),
   "createdAt": zod.coerce.date(),
-  "version": zod.number().int().optional(),
+  "version": zod.int().optional(),
   "paymentMethod": zod.string().nullish(),
   "paymentMethodDetails": zod.string().nullish(),
   "profilePhotoKey": zod.string().nullish(),
@@ -339,8 +495,31 @@ export const GetUsherParams = zod.object({
   "id": zod.coerce.number().int()
 })
 
+export const getUsherResponseMajorMax = 255;
+
+export const getUsherResponseUniversityMax = 255;
+
+export const getUsherResponseWeightMax = 500;
+
+export const getUsherResponseSosMobileNumberRegExp = new RegExp('^\\+?[0-9][0-9 ()-]{6,24}$');
+export const getUsherResponseFullTimeJobMax = 255;
+
+export const getUsherResponseSchoolMax = 255;
+
+
+
 export const GetUsherResponse = zod.object({
-  "id": zod.number().int(),
+  "additionalPhotoKey": zod.string().nullish(),
+  "age": zod.int().nullish(),
+  "major": zod.string().min(1).max(getUsherResponseMajorMax).nullish(),
+  "university": zod.string().min(1).max(getUsherResponseUniversityMax).nullish(),
+  "weight": zod.number().min(1).max(getUsherResponseWeightMax).nullish(),
+  "bloodType": zod.enum(['A+', 'A-', 'B+', 'B-', 'AB+', 'AB-', 'O+', 'O-', 'unknown']).nullish(),
+  "sosMobileNumber": zod.string().regex(getUsherResponseSosMobileNumberRegExp).nullish(),
+  "fullTimeJob": zod.string().min(1).max(getUsherResponseFullTimeJobMax).nullish(),
+  "carAvailable": zod.boolean().nullish(),
+  "school": zod.string().min(1).max(getUsherResponseSchoolMax).nullish(),
+  "id": zod.int(),
   "fullName": zod.string(),
   "phone": zod.string(),
   "email": zod.string(),
@@ -355,13 +534,13 @@ export const GetUsherResponse = zod.object({
   "shortsSize": zod.string().nullish(),
   "gender": zod.string().nullish(),
   "dateOfBirth": zod.coerce.date().nullish(),
-  "height": zod.number().int().nullish(),
+  "height": zod.int().nullish(),
   "languages": zod.array(zod.string()).nullish(),
   "status": zod.string(),
   "avgRating": zod.number(),
   "balance": zod.number(),
   "createdAt": zod.coerce.date(),
-  "version": zod.number().int().optional(),
+  "version": zod.int().optional(),
   "paymentMethod": zod.string().nullish(),
   "paymentMethodDetails": zod.string().nullish(),
   "profilePhotoKey": zod.string().nullish(),
@@ -384,7 +563,30 @@ export const UpdateUsherParams = zod.object({
   "id": zod.coerce.number().int()
 })
 
+
+export const updateUsherBodyMajorMax = 255;
+
+export const updateUsherBodyUniversityMax = 255;
+
+export const updateUsherBodyWeightMax = 500;
+
+export const updateUsherBodySosMobileNumberRegExp = new RegExp('^\\+?[0-9][0-9 ()-]{6,24}$');
+export const updateUsherBodyFullTimeJobMax = 255;
+
+export const updateUsherBodySchoolMax = 255;
+
+
+
 export const UpdateUsherBody = zod.object({
+  "additionalPhotoKey": zod.string().min(1).optional(),
+  "major": zod.string().min(1).max(updateUsherBodyMajorMax).nullish(),
+  "university": zod.string().min(1).max(updateUsherBodyUniversityMax).nullish(),
+  "weight": zod.number().min(1).max(updateUsherBodyWeightMax).nullish(),
+  "bloodType": zod.enum(['A+', 'A-', 'B+', 'B-', 'AB+', 'AB-', 'O+', 'O-', 'unknown']).nullish(),
+  "sosMobileNumber": zod.string().regex(updateUsherBodySosMobileNumberRegExp).nullish(),
+  "fullTimeJob": zod.string().min(1).max(updateUsherBodyFullTimeJobMax).nullish(),
+  "carAvailable": zod.boolean().nullish(),
+  "school": zod.string().min(1).max(updateUsherBodySchoolMax).nullish(),
   "fullName": zod.string().optional(),
   "phone": zod.string().optional(),
   "email": zod.string().optional(),
@@ -404,8 +606,31 @@ export const UpdateUsherBody = zod.object({
   "shortsSize": zod.string().nullish()
 })
 
+export const updateUsherResponseMajorMax = 255;
+
+export const updateUsherResponseUniversityMax = 255;
+
+export const updateUsherResponseWeightMax = 500;
+
+export const updateUsherResponseSosMobileNumberRegExp = new RegExp('^\\+?[0-9][0-9 ()-]{6,24}$');
+export const updateUsherResponseFullTimeJobMax = 255;
+
+export const updateUsherResponseSchoolMax = 255;
+
+
+
 export const UpdateUsherResponse = zod.object({
-  "id": zod.number().int(),
+  "additionalPhotoKey": zod.string().nullish(),
+  "age": zod.int().nullish(),
+  "major": zod.string().min(1).max(updateUsherResponseMajorMax).nullish(),
+  "university": zod.string().min(1).max(updateUsherResponseUniversityMax).nullish(),
+  "weight": zod.number().min(1).max(updateUsherResponseWeightMax).nullish(),
+  "bloodType": zod.enum(['A+', 'A-', 'B+', 'B-', 'AB+', 'AB-', 'O+', 'O-', 'unknown']).nullish(),
+  "sosMobileNumber": zod.string().regex(updateUsherResponseSosMobileNumberRegExp).nullish(),
+  "fullTimeJob": zod.string().min(1).max(updateUsherResponseFullTimeJobMax).nullish(),
+  "carAvailable": zod.boolean().nullish(),
+  "school": zod.string().min(1).max(updateUsherResponseSchoolMax).nullish(),
+  "id": zod.int(),
   "fullName": zod.string(),
   "phone": zod.string(),
   "email": zod.string(),
@@ -420,13 +645,13 @@ export const UpdateUsherResponse = zod.object({
   "shortsSize": zod.string().nullish(),
   "gender": zod.string().nullish(),
   "dateOfBirth": zod.coerce.date().nullish(),
-  "height": zod.number().int().nullish(),
+  "height": zod.int().nullish(),
   "languages": zod.array(zod.string()).nullish(),
   "status": zod.string(),
   "avgRating": zod.number(),
   "balance": zod.number(),
   "createdAt": zod.coerce.date(),
-  "version": zod.number().int().optional(),
+  "version": zod.int().optional(),
   "paymentMethod": zod.string().nullish(),
   "paymentMethodDetails": zod.string().nullish(),
   "profilePhotoKey": zod.string().nullish(),
@@ -451,12 +676,35 @@ export const UpdateUsherStatusParams = zod.object({
 
 export const UpdateUsherStatusBody = zod.object({
   "status": zod.string(),
-  "version": zod.number().int().optional(),
+  "version": zod.int().optional(),
   "suspendedUntil": zod.coerce.date().nullish()
 })
 
+export const updateUsherStatusResponseMajorMax = 255;
+
+export const updateUsherStatusResponseUniversityMax = 255;
+
+export const updateUsherStatusResponseWeightMax = 500;
+
+export const updateUsherStatusResponseSosMobileNumberRegExp = new RegExp('^\\+?[0-9][0-9 ()-]{6,24}$');
+export const updateUsherStatusResponseFullTimeJobMax = 255;
+
+export const updateUsherStatusResponseSchoolMax = 255;
+
+
+
 export const UpdateUsherStatusResponse = zod.object({
-  "id": zod.number().int(),
+  "additionalPhotoKey": zod.string().nullish(),
+  "age": zod.int().nullish(),
+  "major": zod.string().min(1).max(updateUsherStatusResponseMajorMax).nullish(),
+  "university": zod.string().min(1).max(updateUsherStatusResponseUniversityMax).nullish(),
+  "weight": zod.number().min(1).max(updateUsherStatusResponseWeightMax).nullish(),
+  "bloodType": zod.enum(['A+', 'A-', 'B+', 'B-', 'AB+', 'AB-', 'O+', 'O-', 'unknown']).nullish(),
+  "sosMobileNumber": zod.string().regex(updateUsherStatusResponseSosMobileNumberRegExp).nullish(),
+  "fullTimeJob": zod.string().min(1).max(updateUsherStatusResponseFullTimeJobMax).nullish(),
+  "carAvailable": zod.boolean().nullish(),
+  "school": zod.string().min(1).max(updateUsherStatusResponseSchoolMax).nullish(),
+  "id": zod.int(),
   "fullName": zod.string(),
   "phone": zod.string(),
   "email": zod.string(),
@@ -471,13 +719,13 @@ export const UpdateUsherStatusResponse = zod.object({
   "shortsSize": zod.string().nullish(),
   "gender": zod.string().nullish(),
   "dateOfBirth": zod.coerce.date().nullish(),
-  "height": zod.number().int().nullish(),
+  "height": zod.int().nullish(),
   "languages": zod.array(zod.string()).nullish(),
   "status": zod.string(),
   "avgRating": zod.number(),
   "balance": zod.number(),
   "createdAt": zod.coerce.date(),
-  "version": zod.number().int().optional(),
+  "version": zod.int().optional(),
   "paymentMethod": zod.string().nullish(),
   "paymentMethodDetails": zod.string().nullish(),
   "profilePhotoKey": zod.string().nullish(),
@@ -497,8 +745,8 @@ export const UpdateUsherStatusResponse = zod.object({
  * @summary List documents for the authenticated usher
  */
 export const ListMyDocumentsResponseItem = zod.object({
-  "id": zod.number().int(),
-  "usherId": zod.number().int(),
+  "id": zod.int(),
+  "usherId": zod.int(),
   "docType": zod.string(),
   "fileUrl": zod.string(),
   "fileKey": zod.string(),
@@ -519,8 +767,8 @@ export const AddMyDocumentBody = zod.object({
 })
 
 export const AddMyDocumentResponse = zod.object({
-  "id": zod.number().int(),
-  "usherId": zod.number().int(),
+  "id": zod.int(),
+  "usherId": zod.int(),
   "docType": zod.string(),
   "fileUrl": zod.string(),
   "fileKey": zod.string(),
@@ -537,8 +785,8 @@ export const ListUsherDocumentsParams = zod.object({
 })
 
 export const ListUsherDocumentsResponseItem = zod.object({
-  "id": zod.number().int(),
-  "usherId": zod.number().int(),
+  "id": zod.int(),
+  "usherId": zod.int(),
   "docType": zod.string(),
   "fileUrl": zod.string(),
   "fileKey": zod.string(),
@@ -561,8 +809,8 @@ export const UpdateUsherDocumentStatusBody = zod.object({
 })
 
 export const UpdateUsherDocumentStatusResponse = zod.object({
-  "id": zod.number().int(),
-  "usherId": zod.number().int(),
+  "id": zod.int(),
+  "usherId": zod.int(),
   "docType": zod.string(),
   "fileUrl": zod.string(),
   "fileKey": zod.string(),
@@ -575,8 +823,8 @@ export const UpdateUsherDocumentStatusResponse = zod.object({
  * @summary List skills for authenticated usher
  */
 export const ListMySkillsResponseItem = zod.object({
-  "id": zod.number().int(),
-  "usherId": zod.number().int(),
+  "id": zod.int(),
+  "usherId": zod.int(),
   "skillType": zod.string(),
   "value": zod.string()
 })
@@ -592,8 +840,8 @@ export const AddMySkillBody = zod.object({
 })
 
 export const AddMySkillResponse = zod.object({
-  "id": zod.number().int(),
-  "usherId": zod.number().int(),
+  "id": zod.int(),
+  "usherId": zod.int(),
   "skillType": zod.string(),
   "value": zod.string()
 })
@@ -618,8 +866,8 @@ export const ListMyAvailabilityQueryParams = zod.object({
 })
 
 export const ListMyAvailabilityResponseItem = zod.object({
-  "id": zod.number().int(),
-  "usherId": zod.number().int(),
+  "id": zod.int(),
+  "usherId": zod.int(),
   "date": zod.coerce.date(),
   "startTime": zod.string(),
   "endTime": zod.string()
@@ -637,8 +885,8 @@ export const SetMyAvailabilityBody = zod.object({
 })
 
 export const SetMyAvailabilityResponse = zod.object({
-  "id": zod.number().int(),
-  "usherId": zod.number().int(),
+  "id": zod.int(),
+  "usherId": zod.int(),
   "date": zod.coerce.date(),
   "startTime": zod.string(),
   "endTime": zod.string()
@@ -669,7 +917,7 @@ export const ListEventsQueryParams = zod.object({
 
 export const ListEventsResponse = zod.object({
   "data": zod.array(zod.object({
-  "id": zod.number().int(),
+  "id": zod.int(),
   "title": zod.string(),
   "eventLocName": zod.string().nullish(),
   "eventLocUrl": zod.string().nullish(),
@@ -681,7 +929,7 @@ export const ListEventsResponse = zod.object({
   "instructions": zod.string().nullish(),
   "startTime": zod.coerce.date(),
   "endTime": zod.coerce.date(),
-  "checkinRadiusM": zod.number().int().optional(),
+  "checkinRadiusM": zod.int().optional(),
   "budget": zod.number().optional(),
   "leaderRate": zod.number().optional(),
   "regularRate": zod.number().optional(),
@@ -689,10 +937,10 @@ export const ListEventsResponse = zod.object({
   "contactName": zod.string().nullish(),
   "contactPhone": zod.string().nullish(),
   "status": zod.string(),
-  "version": zod.number().int().optional(),
-  "createdByAdminId": zod.number().int().nullish()
+  "version": zod.int().optional(),
+  "createdByAdminId": zod.int().nullish()
 })),
-  "total": zod.number().int()
+  "total": zod.int()
 })
 
 
@@ -705,14 +953,14 @@ export const CreateEventBody = zod.object({
   "eventLocUrl": zod.string().nullish(),
   "venueLat": zod.number().nullish(),
   "venueLng": zod.number().nullish(),
-  "checkinWindowMinutes": zod.number().int().nullish(),
+  "checkinWindowMinutes": zod.int().nullish(),
   "meetingPointLat": zod.number().nullish(),
   "meetingPointLng": zod.number().nullish(),
   "dressCode": zod.string().nullish(),
   "instructions": zod.string().nullish(),
   "startTime": zod.coerce.date(),
   "endTime": zod.coerce.date(),
-  "checkinRadiusM": zod.number().int().optional(),
+  "checkinRadiusM": zod.int().optional(),
   "budget": zod.number().optional(),
   "leaderRate": zod.number().optional(),
   "regularRate": zod.number().optional(),
@@ -723,7 +971,7 @@ export const CreateEventBody = zod.object({
 })
 
 export const CreateEventResponse = zod.object({
-  "id": zod.number().int(),
+  "id": zod.int(),
   "title": zod.string(),
   "eventLocName": zod.string().nullish(),
   "eventLocUrl": zod.string().nullish(),
@@ -735,7 +983,7 @@ export const CreateEventResponse = zod.object({
   "instructions": zod.string().nullish(),
   "startTime": zod.coerce.date(),
   "endTime": zod.coerce.date(),
-  "checkinRadiusM": zod.number().int().optional(),
+  "checkinRadiusM": zod.int().optional(),
   "budget": zod.number().optional(),
   "leaderRate": zod.number().optional(),
   "regularRate": zod.number().optional(),
@@ -743,8 +991,8 @@ export const CreateEventResponse = zod.object({
   "contactName": zod.string().nullish(),
   "contactPhone": zod.string().nullish(),
   "status": zod.string(),
-  "version": zod.number().int().optional(),
-  "createdByAdminId": zod.number().int().nullish()
+  "version": zod.int().optional(),
+  "createdByAdminId": zod.int().nullish()
 })
 
 
@@ -755,11 +1003,22 @@ export const GetEventParams = zod.object({
   "id": zod.coerce.number().int()
 })
 
+export const getEventResponseAssignmentsItemUsherMajorMax = 255;
+
+export const getEventResponseAssignmentsItemUsherUniversityMax = 255;
+
+export const getEventResponseAssignmentsItemUsherWeightMax = 500;
+
+export const getEventResponseAssignmentsItemUsherSosMobileNumberRegExp = new RegExp('^\\+?[0-9][0-9 ()-]{6,24}$');
+export const getEventResponseAssignmentsItemUsherFullTimeJobMax = 255;
+
+export const getEventResponseAssignmentsItemUsherSchoolMax = 255;
+
 export const getEventResponseDeductionRulesItemTriggerTypeDefault = `always`;
 export const getEventResponseDeductionRulesItemThresholdMinutesDefault = 0;
 
 export const GetEventResponse = zod.object({
-  "id": zod.number().int(),
+  "id": zod.int(),
   "title": zod.string(),
   "eventLocName": zod.string().nullish(),
   "eventLocUrl": zod.string().nullish(),
@@ -771,7 +1030,7 @@ export const GetEventResponse = zod.object({
   "instructions": zod.string().nullish(),
   "startTime": zod.coerce.date(),
   "endTime": zod.coerce.date(),
-  "checkinRadiusM": zod.number().int().optional(),
+  "checkinRadiusM": zod.int().optional(),
   "budget": zod.number().optional(),
   "leaderRate": zod.number().optional(),
   "regularRate": zod.number().optional(),
@@ -779,13 +1038,13 @@ export const GetEventResponse = zod.object({
   "contactName": zod.string().nullish(),
   "contactPhone": zod.string().nullish(),
   "status": zod.string(),
-  "version": zod.number().int().optional(),
-  "createdByAdminId": zod.number().int().nullish(),
+  "version": zod.int().optional(),
+  "createdByAdminId": zod.int().nullish(),
   "assignments": zod.array(zod.object({
-  "id": zod.number().int(),
-  "eventId": zod.number().int(),
-  "eventTeamId": zod.number().int().nullish(),
-  "usherId": zod.number().int(),
+  "id": zod.int(),
+  "eventId": zod.int(),
+  "eventTeamId": zod.int().nullish(),
+  "usherId": zod.int(),
   "status": zod.string(),
   "isTeamLead": zod.boolean().optional(),
   "role": zod.string().optional(),
@@ -798,7 +1057,17 @@ export const GetEventResponse = zod.object({
   "checkoutLat": zod.number().nullish(),
   "checkoutLng": zod.number().nullish(),
   "usher": zod.object({
-  "id": zod.number().int(),
+  "additionalPhotoKey": zod.string().nullish(),
+  "age": zod.int().nullish(),
+  "major": zod.string().min(1).max(getEventResponseAssignmentsItemUsherMajorMax).nullish(),
+  "university": zod.string().min(1).max(getEventResponseAssignmentsItemUsherUniversityMax).nullish(),
+  "weight": zod.number().min(1).max(getEventResponseAssignmentsItemUsherWeightMax).nullish(),
+  "bloodType": zod.enum(['A+', 'A-', 'B+', 'B-', 'AB+', 'AB-', 'O+', 'O-', 'unknown']).nullish(),
+  "sosMobileNumber": zod.string().regex(getEventResponseAssignmentsItemUsherSosMobileNumberRegExp).nullish(),
+  "fullTimeJob": zod.string().min(1).max(getEventResponseAssignmentsItemUsherFullTimeJobMax).nullish(),
+  "carAvailable": zod.boolean().nullish(),
+  "school": zod.string().min(1).max(getEventResponseAssignmentsItemUsherSchoolMax).nullish(),
+  "id": zod.int(),
   "fullName": zod.string(),
   "phone": zod.string(),
   "email": zod.string(),
@@ -813,13 +1082,13 @@ export const GetEventResponse = zod.object({
   "shortsSize": zod.string().nullish(),
   "gender": zod.string().nullish(),
   "dateOfBirth": zod.coerce.date().nullish(),
-  "height": zod.number().int().nullish(),
+  "height": zod.int().nullish(),
   "languages": zod.array(zod.string()).nullish(),
   "status": zod.string(),
   "avgRating": zod.number(),
   "balance": zod.number(),
   "createdAt": zod.coerce.date(),
-  "version": zod.number().int().optional(),
+  "version": zod.int().optional(),
   "paymentMethod": zod.string().nullish(),
   "paymentMethodDetails": zod.string().nullish(),
   "profilePhotoKey": zod.string().nullish(),
@@ -838,12 +1107,12 @@ export const GetEventResponse = zod.object({
   "checkinPhotoKey": zod.string().nullish()
 })),
   "deductionRules": zod.array(zod.object({
-  "id": zod.number().int(),
-  "eventId": zod.number().int(),
+  "id": zod.int(),
+  "eventId": zod.int(),
   "ruleType": zod.string(),
   "amount": zod.number(),
   "triggerType": zod.string().default(getEventResponseDeductionRulesItemTriggerTypeDefault),
-  "thresholdMinutes": zod.number().int().nullish().default(getEventResponseDeductionRulesItemThresholdMinutesDefault)
+  "thresholdMinutes": zod.int().nullish().default(getEventResponseDeductionRulesItemThresholdMinutesDefault)
 })).optional()
 })
 
@@ -856,7 +1125,7 @@ export const UpdateEventParams = zod.object({
 })
 
 export const UpdateEventBody = zod.object({
-  "version": zod.number().int().optional(),
+  "version": zod.int().optional(),
   "title": zod.string().optional(),
   "eventLocName": zod.string().nullish(),
   "eventLocUrl": zod.string().nullish(),
@@ -868,7 +1137,7 @@ export const UpdateEventBody = zod.object({
   "instructions": zod.string().nullish(),
   "startTime": zod.coerce.date().optional(),
   "endTime": zod.coerce.date().optional(),
-  "checkinRadiusM": zod.number().int().optional(),
+  "checkinRadiusM": zod.int().optional(),
   "budget": zod.number().optional(),
   "leaderRate": zod.number().optional(),
   "regularRate": zod.number().optional(),
@@ -879,7 +1148,7 @@ export const UpdateEventBody = zod.object({
 })
 
 export const UpdateEventResponse = zod.object({
-  "id": zod.number().int(),
+  "id": zod.int(),
   "title": zod.string(),
   "eventLocName": zod.string().nullish(),
   "eventLocUrl": zod.string().nullish(),
@@ -891,7 +1160,7 @@ export const UpdateEventResponse = zod.object({
   "instructions": zod.string().nullish(),
   "startTime": zod.coerce.date(),
   "endTime": zod.coerce.date(),
-  "checkinRadiusM": zod.number().int().optional(),
+  "checkinRadiusM": zod.int().optional(),
   "budget": zod.number().optional(),
   "leaderRate": zod.number().optional(),
   "regularRate": zod.number().optional(),
@@ -899,8 +1168,8 @@ export const UpdateEventResponse = zod.object({
   "contactName": zod.string().nullish(),
   "contactPhone": zod.string().nullish(),
   "status": zod.string(),
-  "version": zod.number().int().optional(),
-  "createdByAdminId": zod.number().int().nullish()
+  "version": zod.int().optional(),
+  "createdByAdminId": zod.int().nullish()
 })
 
 
@@ -925,12 +1194,12 @@ export const listDeductionRulesResponseTriggerTypeDefault = `always`;
 export const listDeductionRulesResponseThresholdMinutesDefault = 0;
 
 export const ListDeductionRulesResponseItem = zod.object({
-  "id": zod.number().int(),
-  "eventId": zod.number().int(),
+  "id": zod.int(),
+  "eventId": zod.int(),
   "ruleType": zod.string(),
   "amount": zod.number(),
   "triggerType": zod.string().default(listDeductionRulesResponseTriggerTypeDefault),
-  "thresholdMinutes": zod.number().int().nullish().default(listDeductionRulesResponseThresholdMinutesDefault)
+  "thresholdMinutes": zod.int().nullish().default(listDeductionRulesResponseThresholdMinutesDefault)
 })
 export const ListDeductionRulesResponse = zod.array(ListDeductionRulesResponseItem)
 
@@ -946,19 +1215,19 @@ export const CreateDeductionRuleBody = zod.object({
   "ruleType": zod.string(),
   "amount": zod.number(),
   "triggerType": zod.string().nullish(),
-  "thresholdMinutes": zod.number().int().nullish()
+  "thresholdMinutes": zod.int().nullish()
 })
 
 export const createDeductionRuleResponseTriggerTypeDefault = `always`;
 export const createDeductionRuleResponseThresholdMinutesDefault = 0;
 
 export const CreateDeductionRuleResponse = zod.object({
-  "id": zod.number().int(),
-  "eventId": zod.number().int(),
+  "id": zod.int(),
+  "eventId": zod.int(),
   "ruleType": zod.string(),
   "amount": zod.number(),
   "triggerType": zod.string().default(createDeductionRuleResponseTriggerTypeDefault),
-  "thresholdMinutes": zod.number().int().nullish().default(createDeductionRuleResponseThresholdMinutesDefault)
+  "thresholdMinutes": zod.int().nullish().default(createDeductionRuleResponseThresholdMinutesDefault)
 })
 
 
@@ -981,8 +1250,8 @@ export const GetEventFeedbackLinkParams = zod.object({
 })
 
 export const GetEventFeedbackLinkResponse = zod.object({
-  "id": zod.number().int(),
-  "eventId": zod.number().int(),
+  "id": zod.int(),
+  "eventId": zod.int(),
   "token": zod.string(),
   "createdAt": zod.coerce.date(),
   "revokedAt": zod.coerce.date().nullish(),
@@ -998,8 +1267,8 @@ export const CreateEventFeedbackLinkParams = zod.object({
 })
 
 export const CreateEventFeedbackLinkResponse = zod.object({
-  "id": zod.number().int(),
-  "eventId": zod.number().int(),
+  "id": zod.int(),
+  "eventId": zod.int(),
   "token": zod.string(),
   "createdAt": zod.coerce.date(),
   "revokedAt": zod.coerce.date().nullish(),
@@ -1015,16 +1284,16 @@ export const GetPublicEventFeedbackParams = zod.object({
 })
 
 export const GetPublicEventFeedbackResponse = zod.object({
-  "id": zod.number().int(),
+  "id": zod.int(),
   "title": zod.string(),
   "eventLocName": zod.string(),
   "startTime": zod.coerce.date(),
   "endTime": zod.coerce.date(),
   "teams": zod.array(zod.object({
-  "id": zod.number().int(),
+  "id": zod.int(),
   "name": zod.string(),
   "ushers": zod.array(zod.object({
-  "id": zod.number().int(),
+  "id": zod.int(),
   "name": zod.string()
 }))
 }))
@@ -1039,15 +1308,15 @@ export const SubmitPublicEventFeedbackParams = zod.object({
 })
 
 export const SubmitPublicEventFeedbackBody = zod.object({
-  "overallRating": zod.number().int(),
+  "overallRating": zod.int(),
   "comment": zod.string().optional(),
   "teamRatings": zod.array(zod.object({
-  "teamId": zod.number().int(),
-  "rating": zod.number().int()
+  "teamId": zod.int(),
+  "rating": zod.int()
 })).optional(),
   "usherOverrides": zod.array(zod.object({
-  "usherId": zod.number().int(),
-  "rating": zod.number().int()
+  "usherId": zod.int(),
+  "rating": zod.int()
 })).optional()
 })
 
@@ -1064,8 +1333,8 @@ export const GetEventHolderLinkParams = zod.object({
 })
 
 export const GetEventHolderLinkResponse = zod.object({
-  "id": zod.number().int(),
-  "eventId": zod.number().int(),
+  "id": zod.int(),
+  "eventId": zod.int(),
   "uniqueToken": zod.string()
 })
 
@@ -1078,8 +1347,8 @@ export const CreateEventHolderLinkParams = zod.object({
 })
 
 export const CreateEventHolderLinkResponse = zod.object({
-  "id": zod.number().int(),
-  "eventId": zod.number().int(),
+  "id": zod.int(),
+  "eventId": zod.int(),
   "uniqueToken": zod.string()
 })
 
@@ -1098,7 +1367,7 @@ export const GetEventByHolderTokenResponse = zod.object({
   "endTime": zod.coerce.date()
 }),
   "ushers": zod.array(zod.object({
-  "id": zod.number().int(),
+  "id": zod.int(),
   "fullName": zod.string(),
   "profilePhotoUrl": zod.string().nullish()
 }))
@@ -1113,8 +1382,8 @@ export const ListEventTeamsParams = zod.object({
 })
 
 export const ListEventTeamsResponseItem = zod.object({
-  "id": zod.number().int(),
-  "eventId": zod.number().int(),
+  "id": zod.int(),
+  "eventId": zod.int(),
   "name": zod.string(),
   "createdAt": zod.coerce.date()
 })
@@ -1133,8 +1402,8 @@ export const CreateEventTeamBody = zod.object({
 })
 
 export const CreateEventTeamResponse = zod.object({
-  "id": zod.number().int(),
-  "eventId": zod.number().int(),
+  "id": zod.int(),
+  "eventId": zod.int(),
   "name": zod.string(),
   "createdAt": zod.coerce.date()
 })
@@ -1160,7 +1429,7 @@ export const GetTeamLeaderSuggestionsParams = zod.object({
 })
 
 export const GetTeamLeaderSuggestionsResponseItem = zod.object({
-  "id": zod.number().int(),
+  "id": zod.int(),
   "fullName": zod.string(),
   "avgRating": zod.number(),
   "profilePhotoUrl": zod.string().nullish(),
@@ -1179,11 +1448,24 @@ export const ApplyToEventParams = zod.object({
   "id": zod.coerce.number().int()
 })
 
+export const applyToEventResponseUsherMajorMax = 255;
+
+export const applyToEventResponseUsherUniversityMax = 255;
+
+export const applyToEventResponseUsherWeightMax = 500;
+
+export const applyToEventResponseUsherSosMobileNumberRegExp = new RegExp('^\\+?[0-9][0-9 ()-]{6,24}$');
+export const applyToEventResponseUsherFullTimeJobMax = 255;
+
+export const applyToEventResponseUsherSchoolMax = 255;
+
+
+
 export const ApplyToEventResponse = zod.object({
-  "id": zod.number().int(),
-  "eventId": zod.number().int(),
-  "eventTeamId": zod.number().int().nullish(),
-  "usherId": zod.number().int(),
+  "id": zod.int(),
+  "eventId": zod.int(),
+  "eventTeamId": zod.int().nullish(),
+  "usherId": zod.int(),
   "status": zod.string(),
   "isTeamLead": zod.boolean().optional(),
   "role": zod.string().optional(),
@@ -1196,7 +1478,17 @@ export const ApplyToEventResponse = zod.object({
   "checkoutLat": zod.number().nullish(),
   "checkoutLng": zod.number().nullish(),
   "usher": zod.object({
-  "id": zod.number().int(),
+  "additionalPhotoKey": zod.string().nullish(),
+  "age": zod.int().nullish(),
+  "major": zod.string().min(1).max(applyToEventResponseUsherMajorMax).nullish(),
+  "university": zod.string().min(1).max(applyToEventResponseUsherUniversityMax).nullish(),
+  "weight": zod.number().min(1).max(applyToEventResponseUsherWeightMax).nullish(),
+  "bloodType": zod.enum(['A+', 'A-', 'B+', 'B-', 'AB+', 'AB-', 'O+', 'O-', 'unknown']).nullish(),
+  "sosMobileNumber": zod.string().regex(applyToEventResponseUsherSosMobileNumberRegExp).nullish(),
+  "fullTimeJob": zod.string().min(1).max(applyToEventResponseUsherFullTimeJobMax).nullish(),
+  "carAvailable": zod.boolean().nullish(),
+  "school": zod.string().min(1).max(applyToEventResponseUsherSchoolMax).nullish(),
+  "id": zod.int(),
   "fullName": zod.string(),
   "phone": zod.string(),
   "email": zod.string(),
@@ -1211,13 +1503,13 @@ export const ApplyToEventResponse = zod.object({
   "shortsSize": zod.string().nullish(),
   "gender": zod.string().nullish(),
   "dateOfBirth": zod.coerce.date().nullish(),
-  "height": zod.number().int().nullish(),
+  "height": zod.int().nullish(),
   "languages": zod.array(zod.string()).nullish(),
   "status": zod.string(),
   "avgRating": zod.number(),
   "balance": zod.number(),
   "createdAt": zod.coerce.date(),
-  "version": zod.number().int().optional(),
+  "version": zod.int().optional(),
   "paymentMethod": zod.string().nullish(),
   "paymentMethodDetails": zod.string().nullish(),
   "profilePhotoKey": zod.string().nullish(),
@@ -1241,11 +1533,24 @@ export const ListEventAssignmentsParams = zod.object({
   "id": zod.coerce.number().int()
 })
 
+export const listEventAssignmentsResponseUsherMajorMax = 255;
+
+export const listEventAssignmentsResponseUsherUniversityMax = 255;
+
+export const listEventAssignmentsResponseUsherWeightMax = 500;
+
+export const listEventAssignmentsResponseUsherSosMobileNumberRegExp = new RegExp('^\\+?[0-9][0-9 ()-]{6,24}$');
+export const listEventAssignmentsResponseUsherFullTimeJobMax = 255;
+
+export const listEventAssignmentsResponseUsherSchoolMax = 255;
+
+
+
 export const ListEventAssignmentsResponseItem = zod.object({
-  "id": zod.number().int(),
-  "eventId": zod.number().int(),
-  "eventTeamId": zod.number().int().nullish(),
-  "usherId": zod.number().int(),
+  "id": zod.int(),
+  "eventId": zod.int(),
+  "eventTeamId": zod.int().nullish(),
+  "usherId": zod.int(),
   "status": zod.string(),
   "isTeamLead": zod.boolean().optional(),
   "role": zod.string().optional(),
@@ -1258,7 +1563,17 @@ export const ListEventAssignmentsResponseItem = zod.object({
   "checkoutLat": zod.number().nullish(),
   "checkoutLng": zod.number().nullish(),
   "usher": zod.object({
-  "id": zod.number().int(),
+  "additionalPhotoKey": zod.string().nullish(),
+  "age": zod.int().nullish(),
+  "major": zod.string().min(1).max(listEventAssignmentsResponseUsherMajorMax).nullish(),
+  "university": zod.string().min(1).max(listEventAssignmentsResponseUsherUniversityMax).nullish(),
+  "weight": zod.number().min(1).max(listEventAssignmentsResponseUsherWeightMax).nullish(),
+  "bloodType": zod.enum(['A+', 'A-', 'B+', 'B-', 'AB+', 'AB-', 'O+', 'O-', 'unknown']).nullish(),
+  "sosMobileNumber": zod.string().regex(listEventAssignmentsResponseUsherSosMobileNumberRegExp).nullish(),
+  "fullTimeJob": zod.string().min(1).max(listEventAssignmentsResponseUsherFullTimeJobMax).nullish(),
+  "carAvailable": zod.boolean().nullish(),
+  "school": zod.string().min(1).max(listEventAssignmentsResponseUsherSchoolMax).nullish(),
+  "id": zod.int(),
   "fullName": zod.string(),
   "phone": zod.string(),
   "email": zod.string(),
@@ -1273,13 +1588,13 @@ export const ListEventAssignmentsResponseItem = zod.object({
   "shortsSize": zod.string().nullish(),
   "gender": zod.string().nullish(),
   "dateOfBirth": zod.coerce.date().nullish(),
-  "height": zod.number().int().nullish(),
+  "height": zod.int().nullish(),
   "languages": zod.array(zod.string()).nullish(),
   "status": zod.string(),
   "avgRating": zod.number(),
   "balance": zod.number(),
   "createdAt": zod.coerce.date(),
-  "version": zod.number().int().optional(),
+  "version": zod.int().optional(),
   "paymentMethod": zod.string().nullish(),
   "paymentMethodDetails": zod.string().nullish(),
   "profilePhotoKey": zod.string().nullish(),
@@ -1308,19 +1623,32 @@ export const AssignUsherToEventParams = zod.object({
 })
 
 export const AssignUsherToEventBody = zod.object({
-  "usherId": zod.number().int(),
-  "eventTeamId": zod.number().int().nullish(),
+  "usherId": zod.int(),
+  "eventTeamId": zod.int().nullish(),
   "isTeamLead": zod.boolean().optional(),
   "role": zod.string().optional(),
   "overriddenPay": zod.number().nullish(),
   "status": zod.string().optional()
 })
 
+export const assignUsherToEventResponseUsherMajorMax = 255;
+
+export const assignUsherToEventResponseUsherUniversityMax = 255;
+
+export const assignUsherToEventResponseUsherWeightMax = 500;
+
+export const assignUsherToEventResponseUsherSosMobileNumberRegExp = new RegExp('^\\+?[0-9][0-9 ()-]{6,24}$');
+export const assignUsherToEventResponseUsherFullTimeJobMax = 255;
+
+export const assignUsherToEventResponseUsherSchoolMax = 255;
+
+
+
 export const AssignUsherToEventResponse = zod.object({
-  "id": zod.number().int(),
-  "eventId": zod.number().int(),
-  "eventTeamId": zod.number().int().nullish(),
-  "usherId": zod.number().int(),
+  "id": zod.int(),
+  "eventId": zod.int(),
+  "eventTeamId": zod.int().nullish(),
+  "usherId": zod.int(),
   "status": zod.string(),
   "isTeamLead": zod.boolean().optional(),
   "role": zod.string().optional(),
@@ -1333,7 +1661,17 @@ export const AssignUsherToEventResponse = zod.object({
   "checkoutLat": zod.number().nullish(),
   "checkoutLng": zod.number().nullish(),
   "usher": zod.object({
-  "id": zod.number().int(),
+  "additionalPhotoKey": zod.string().nullish(),
+  "age": zod.int().nullish(),
+  "major": zod.string().min(1).max(assignUsherToEventResponseUsherMajorMax).nullish(),
+  "university": zod.string().min(1).max(assignUsherToEventResponseUsherUniversityMax).nullish(),
+  "weight": zod.number().min(1).max(assignUsherToEventResponseUsherWeightMax).nullish(),
+  "bloodType": zod.enum(['A+', 'A-', 'B+', 'B-', 'AB+', 'AB-', 'O+', 'O-', 'unknown']).nullish(),
+  "sosMobileNumber": zod.string().regex(assignUsherToEventResponseUsherSosMobileNumberRegExp).nullish(),
+  "fullTimeJob": zod.string().min(1).max(assignUsherToEventResponseUsherFullTimeJobMax).nullish(),
+  "carAvailable": zod.boolean().nullish(),
+  "school": zod.string().min(1).max(assignUsherToEventResponseUsherSchoolMax).nullish(),
+  "id": zod.int(),
   "fullName": zod.string(),
   "phone": zod.string(),
   "email": zod.string(),
@@ -1348,13 +1686,13 @@ export const AssignUsherToEventResponse = zod.object({
   "shortsSize": zod.string().nullish(),
   "gender": zod.string().nullish(),
   "dateOfBirth": zod.coerce.date().nullish(),
-  "height": zod.number().int().nullish(),
+  "height": zod.int().nullish(),
   "languages": zod.array(zod.string()).nullish(),
   "status": zod.string(),
   "avgRating": zod.number(),
   "balance": zod.number(),
   "createdAt": zod.coerce.date(),
-  "version": zod.number().int().optional(),
+  "version": zod.int().optional(),
   "paymentMethod": zod.string().nullish(),
   "paymentMethodDetails": zod.string().nullish(),
   "profilePhotoKey": zod.string().nullish(),
@@ -1383,19 +1721,32 @@ export const UpdateAssignmentParams = zod.object({
 })
 
 export const UpdateAssignmentBody = zod.object({
-  "usherId": zod.number().int(),
-  "eventTeamId": zod.number().int().nullish(),
+  "usherId": zod.int(),
+  "eventTeamId": zod.int().nullish(),
   "isTeamLead": zod.boolean().optional(),
   "role": zod.string().optional(),
   "overriddenPay": zod.number().nullish(),
   "status": zod.string().optional()
 })
 
+export const updateAssignmentResponseUsherMajorMax = 255;
+
+export const updateAssignmentResponseUsherUniversityMax = 255;
+
+export const updateAssignmentResponseUsherWeightMax = 500;
+
+export const updateAssignmentResponseUsherSosMobileNumberRegExp = new RegExp('^\\+?[0-9][0-9 ()-]{6,24}$');
+export const updateAssignmentResponseUsherFullTimeJobMax = 255;
+
+export const updateAssignmentResponseUsherSchoolMax = 255;
+
+
+
 export const UpdateAssignmentResponse = zod.object({
-  "id": zod.number().int(),
-  "eventId": zod.number().int(),
-  "eventTeamId": zod.number().int().nullish(),
-  "usherId": zod.number().int(),
+  "id": zod.int(),
+  "eventId": zod.int(),
+  "eventTeamId": zod.int().nullish(),
+  "usherId": zod.int(),
   "status": zod.string(),
   "isTeamLead": zod.boolean().optional(),
   "role": zod.string().optional(),
@@ -1408,7 +1759,17 @@ export const UpdateAssignmentResponse = zod.object({
   "checkoutLat": zod.number().nullish(),
   "checkoutLng": zod.number().nullish(),
   "usher": zod.object({
-  "id": zod.number().int(),
+  "additionalPhotoKey": zod.string().nullish(),
+  "age": zod.int().nullish(),
+  "major": zod.string().min(1).max(updateAssignmentResponseUsherMajorMax).nullish(),
+  "university": zod.string().min(1).max(updateAssignmentResponseUsherUniversityMax).nullish(),
+  "weight": zod.number().min(1).max(updateAssignmentResponseUsherWeightMax).nullish(),
+  "bloodType": zod.enum(['A+', 'A-', 'B+', 'B-', 'AB+', 'AB-', 'O+', 'O-', 'unknown']).nullish(),
+  "sosMobileNumber": zod.string().regex(updateAssignmentResponseUsherSosMobileNumberRegExp).nullish(),
+  "fullTimeJob": zod.string().min(1).max(updateAssignmentResponseUsherFullTimeJobMax).nullish(),
+  "carAvailable": zod.boolean().nullish(),
+  "school": zod.string().min(1).max(updateAssignmentResponseUsherSchoolMax).nullish(),
+  "id": zod.int(),
   "fullName": zod.string(),
   "phone": zod.string(),
   "email": zod.string(),
@@ -1423,13 +1784,13 @@ export const UpdateAssignmentResponse = zod.object({
   "shortsSize": zod.string().nullish(),
   "gender": zod.string().nullish(),
   "dateOfBirth": zod.coerce.date().nullish(),
-  "height": zod.number().int().nullish(),
+  "height": zod.int().nullish(),
   "languages": zod.array(zod.string()).nullish(),
   "status": zod.string(),
   "avgRating": zod.number(),
   "balance": zod.number(),
   "createdAt": zod.coerce.date(),
-  "version": zod.number().int().optional(),
+  "version": zod.int().optional(),
   "paymentMethod": zod.string().nullish(),
   "paymentMethodDetails": zod.string().nullish(),
   "profilePhotoKey": zod.string().nullish(),
@@ -1468,11 +1829,24 @@ export const AdminCheckinParams = zod.object({
   "assignmentId": zod.coerce.number().int()
 })
 
+export const adminCheckinResponseUsherMajorMax = 255;
+
+export const adminCheckinResponseUsherUniversityMax = 255;
+
+export const adminCheckinResponseUsherWeightMax = 500;
+
+export const adminCheckinResponseUsherSosMobileNumberRegExp = new RegExp('^\\+?[0-9][0-9 ()-]{6,24}$');
+export const adminCheckinResponseUsherFullTimeJobMax = 255;
+
+export const adminCheckinResponseUsherSchoolMax = 255;
+
+
+
 export const AdminCheckinResponse = zod.object({
-  "id": zod.number().int(),
-  "eventId": zod.number().int(),
-  "eventTeamId": zod.number().int().nullish(),
-  "usherId": zod.number().int(),
+  "id": zod.int(),
+  "eventId": zod.int(),
+  "eventTeamId": zod.int().nullish(),
+  "usherId": zod.int(),
   "status": zod.string(),
   "isTeamLead": zod.boolean().optional(),
   "role": zod.string().optional(),
@@ -1485,7 +1859,17 @@ export const AdminCheckinResponse = zod.object({
   "checkoutLat": zod.number().nullish(),
   "checkoutLng": zod.number().nullish(),
   "usher": zod.object({
-  "id": zod.number().int(),
+  "additionalPhotoKey": zod.string().nullish(),
+  "age": zod.int().nullish(),
+  "major": zod.string().min(1).max(adminCheckinResponseUsherMajorMax).nullish(),
+  "university": zod.string().min(1).max(adminCheckinResponseUsherUniversityMax).nullish(),
+  "weight": zod.number().min(1).max(adminCheckinResponseUsherWeightMax).nullish(),
+  "bloodType": zod.enum(['A+', 'A-', 'B+', 'B-', 'AB+', 'AB-', 'O+', 'O-', 'unknown']).nullish(),
+  "sosMobileNumber": zod.string().regex(adminCheckinResponseUsherSosMobileNumberRegExp).nullish(),
+  "fullTimeJob": zod.string().min(1).max(adminCheckinResponseUsherFullTimeJobMax).nullish(),
+  "carAvailable": zod.boolean().nullish(),
+  "school": zod.string().min(1).max(adminCheckinResponseUsherSchoolMax).nullish(),
+  "id": zod.int(),
   "fullName": zod.string(),
   "phone": zod.string(),
   "email": zod.string(),
@@ -1500,13 +1884,13 @@ export const AdminCheckinResponse = zod.object({
   "shortsSize": zod.string().nullish(),
   "gender": zod.string().nullish(),
   "dateOfBirth": zod.coerce.date().nullish(),
-  "height": zod.number().int().nullish(),
+  "height": zod.int().nullish(),
   "languages": zod.array(zod.string()).nullish(),
   "status": zod.string(),
   "avgRating": zod.number(),
   "balance": zod.number(),
   "createdAt": zod.coerce.date(),
-  "version": zod.number().int().optional(),
+  "version": zod.int().optional(),
   "paymentMethod": zod.string().nullish(),
   "paymentMethodDetails": zod.string().nullish(),
   "profilePhotoKey": zod.string().nullish(),
@@ -1534,11 +1918,24 @@ export const AdminCheckoutParams = zod.object({
   "assignmentId": zod.coerce.number().int()
 })
 
+export const adminCheckoutResponseUsherMajorMax = 255;
+
+export const adminCheckoutResponseUsherUniversityMax = 255;
+
+export const adminCheckoutResponseUsherWeightMax = 500;
+
+export const adminCheckoutResponseUsherSosMobileNumberRegExp = new RegExp('^\\+?[0-9][0-9 ()-]{6,24}$');
+export const adminCheckoutResponseUsherFullTimeJobMax = 255;
+
+export const adminCheckoutResponseUsherSchoolMax = 255;
+
+
+
 export const AdminCheckoutResponse = zod.object({
-  "id": zod.number().int(),
-  "eventId": zod.number().int(),
-  "eventTeamId": zod.number().int().nullish(),
-  "usherId": zod.number().int(),
+  "id": zod.int(),
+  "eventId": zod.int(),
+  "eventTeamId": zod.int().nullish(),
+  "usherId": zod.int(),
   "status": zod.string(),
   "isTeamLead": zod.boolean().optional(),
   "role": zod.string().optional(),
@@ -1551,7 +1948,17 @@ export const AdminCheckoutResponse = zod.object({
   "checkoutLat": zod.number().nullish(),
   "checkoutLng": zod.number().nullish(),
   "usher": zod.object({
-  "id": zod.number().int(),
+  "additionalPhotoKey": zod.string().nullish(),
+  "age": zod.int().nullish(),
+  "major": zod.string().min(1).max(adminCheckoutResponseUsherMajorMax).nullish(),
+  "university": zod.string().min(1).max(adminCheckoutResponseUsherUniversityMax).nullish(),
+  "weight": zod.number().min(1).max(adminCheckoutResponseUsherWeightMax).nullish(),
+  "bloodType": zod.enum(['A+', 'A-', 'B+', 'B-', 'AB+', 'AB-', 'O+', 'O-', 'unknown']).nullish(),
+  "sosMobileNumber": zod.string().regex(adminCheckoutResponseUsherSosMobileNumberRegExp).nullish(),
+  "fullTimeJob": zod.string().min(1).max(adminCheckoutResponseUsherFullTimeJobMax).nullish(),
+  "carAvailable": zod.boolean().nullish(),
+  "school": zod.string().min(1).max(adminCheckoutResponseUsherSchoolMax).nullish(),
+  "id": zod.int(),
   "fullName": zod.string(),
   "phone": zod.string(),
   "email": zod.string(),
@@ -1566,13 +1973,13 @@ export const AdminCheckoutResponse = zod.object({
   "shortsSize": zod.string().nullish(),
   "gender": zod.string().nullish(),
   "dateOfBirth": zod.coerce.date().nullish(),
-  "height": zod.number().int().nullish(),
+  "height": zod.int().nullish(),
   "languages": zod.array(zod.string()).nullish(),
   "status": zod.string(),
   "avgRating": zod.number(),
   "balance": zod.number(),
   "createdAt": zod.coerce.date(),
-  "version": zod.number().int().optional(),
+  "version": zod.int().optional(),
   "paymentMethod": zod.string().nullish(),
   "paymentMethodDetails": zod.string().nullish(),
   "profilePhotoKey": zod.string().nullish(),
@@ -1604,7 +2011,7 @@ export const GetSmartCandidatesQueryParams = zod.object({
 })
 
 export const GetSmartCandidatesResponseItem = zod.object({
-  "id": zod.number().int(),
+  "id": zod.int(),
   "fullName": zod.string(),
   "avgRating": zod.number(),
   "profilePhotoUrl": zod.string().nullish(),
@@ -1624,22 +2031,35 @@ export const SmartAssignBatchParams = zod.object({
 })
 
 export const SmartAssignBatchBody = zod.object({
-  "count": zod.number().int().describe('Number of ushers to assign'),
-  "eventTeamId": zod.number().int().optional(),
+  "count": zod.int().describe('Number of ushers to assign'),
+  "eventTeamId": zod.int().optional(),
   "role": zod.enum(['regular', 'leader']).optional(),
   "overriddenPay": zod.number().nullish(),
   "gender": zod.enum(['male', 'female']).optional(),
   "minRating": zod.number().optional(),
-  "minCompletedEvents": zod.number().int().optional(),
+  "minCompletedEvents": zod.int().optional(),
   "requiresLeadershipExp": zod.boolean().optional(),
-  "maxDistanceMeters": zod.number().int().optional()
+  "maxDistanceMeters": zod.int().optional()
 })
 
+export const smartAssignBatchResponseUsherMajorMax = 255;
+
+export const smartAssignBatchResponseUsherUniversityMax = 255;
+
+export const smartAssignBatchResponseUsherWeightMax = 500;
+
+export const smartAssignBatchResponseUsherSosMobileNumberRegExp = new RegExp('^\\+?[0-9][0-9 ()-]{6,24}$');
+export const smartAssignBatchResponseUsherFullTimeJobMax = 255;
+
+export const smartAssignBatchResponseUsherSchoolMax = 255;
+
+
+
 export const SmartAssignBatchResponseItem = zod.object({
-  "id": zod.number().int(),
-  "eventId": zod.number().int(),
-  "eventTeamId": zod.number().int().nullish(),
-  "usherId": zod.number().int(),
+  "id": zod.int(),
+  "eventId": zod.int(),
+  "eventTeamId": zod.int().nullish(),
+  "usherId": zod.int(),
   "status": zod.string(),
   "isTeamLead": zod.boolean().optional(),
   "role": zod.string().optional(),
@@ -1652,7 +2072,17 @@ export const SmartAssignBatchResponseItem = zod.object({
   "checkoutLat": zod.number().nullish(),
   "checkoutLng": zod.number().nullish(),
   "usher": zod.object({
-  "id": zod.number().int(),
+  "additionalPhotoKey": zod.string().nullish(),
+  "age": zod.int().nullish(),
+  "major": zod.string().min(1).max(smartAssignBatchResponseUsherMajorMax).nullish(),
+  "university": zod.string().min(1).max(smartAssignBatchResponseUsherUniversityMax).nullish(),
+  "weight": zod.number().min(1).max(smartAssignBatchResponseUsherWeightMax).nullish(),
+  "bloodType": zod.enum(['A+', 'A-', 'B+', 'B-', 'AB+', 'AB-', 'O+', 'O-', 'unknown']).nullish(),
+  "sosMobileNumber": zod.string().regex(smartAssignBatchResponseUsherSosMobileNumberRegExp).nullish(),
+  "fullTimeJob": zod.string().min(1).max(smartAssignBatchResponseUsherFullTimeJobMax).nullish(),
+  "carAvailable": zod.boolean().nullish(),
+  "school": zod.string().min(1).max(smartAssignBatchResponseUsherSchoolMax).nullish(),
+  "id": zod.int(),
   "fullName": zod.string(),
   "phone": zod.string(),
   "email": zod.string(),
@@ -1667,13 +2097,13 @@ export const SmartAssignBatchResponseItem = zod.object({
   "shortsSize": zod.string().nullish(),
   "gender": zod.string().nullish(),
   "dateOfBirth": zod.coerce.date().nullish(),
-  "height": zod.number().int().nullish(),
+  "height": zod.int().nullish(),
   "languages": zod.array(zod.string()).nullish(),
   "status": zod.string(),
   "avgRating": zod.number(),
   "balance": zod.number(),
   "createdAt": zod.coerce.date(),
-  "version": zod.number().int().optional(),
+  "version": zod.int().optional(),
   "paymentMethod": zod.string().nullish(),
   "paymentMethodDetails": zod.string().nullish(),
   "profilePhotoKey": zod.string().nullish(),
@@ -1701,22 +2131,33 @@ export const ListMyAssignmentsQueryParams = zod.object({
   "status": zod.coerce.string().optional()
 })
 
+export const listMyAssignmentsResponseEventAssignmentsItemUsherMajorMax = 255;
+
+export const listMyAssignmentsResponseEventAssignmentsItemUsherUniversityMax = 255;
+
+export const listMyAssignmentsResponseEventAssignmentsItemUsherWeightMax = 500;
+
+export const listMyAssignmentsResponseEventAssignmentsItemUsherSosMobileNumberRegExp = new RegExp('^\\+?[0-9][0-9 ()-]{6,24}$');
+export const listMyAssignmentsResponseEventAssignmentsItemUsherFullTimeJobMax = 255;
+
+export const listMyAssignmentsResponseEventAssignmentsItemUsherSchoolMax = 255;
+
 export const listMyAssignmentsResponseEventDeductionRulesItemTriggerTypeDefault = `always`;
 export const listMyAssignmentsResponseEventDeductionRulesItemThresholdMinutesDefault = 0;
 
 export const ListMyAssignmentsResponseItem = zod.object({
-  "id": zod.number().int(),
-  "eventId": zod.number().int(),
-  "eventTeamId": zod.number().int().nullish(),
+  "id": zod.int(),
+  "eventId": zod.int(),
+  "eventTeamId": zod.int().nullish(),
   "status": zod.string(),
   "isTeamLead": zod.boolean().optional(),
   "role": zod.string().optional(),
-  "overriddenPay": zod.number().int().nullish(),
+  "overriddenPay": zod.int().nullish(),
   "checkinTime": zod.string().nullish(),
   "checkoutTime": zod.string().nullish(),
   "checkinMethod": zod.string().nullish(),
   "event": zod.object({
-  "id": zod.number().int(),
+  "id": zod.int(),
   "title": zod.string(),
   "eventLocName": zod.string().nullish(),
   "eventLocUrl": zod.string().nullish(),
@@ -1728,7 +2169,7 @@ export const ListMyAssignmentsResponseItem = zod.object({
   "instructions": zod.string().nullish(),
   "startTime": zod.coerce.date(),
   "endTime": zod.coerce.date(),
-  "checkinRadiusM": zod.number().int().optional(),
+  "checkinRadiusM": zod.int().optional(),
   "budget": zod.number().optional(),
   "leaderRate": zod.number().optional(),
   "regularRate": zod.number().optional(),
@@ -1736,13 +2177,13 @@ export const ListMyAssignmentsResponseItem = zod.object({
   "contactName": zod.string().nullish(),
   "contactPhone": zod.string().nullish(),
   "status": zod.string(),
-  "version": zod.number().int().optional(),
-  "createdByAdminId": zod.number().int().nullish(),
+  "version": zod.int().optional(),
+  "createdByAdminId": zod.int().nullish(),
   "assignments": zod.array(zod.object({
-  "id": zod.number().int(),
-  "eventId": zod.number().int(),
-  "eventTeamId": zod.number().int().nullish(),
-  "usherId": zod.number().int(),
+  "id": zod.int(),
+  "eventId": zod.int(),
+  "eventTeamId": zod.int().nullish(),
+  "usherId": zod.int(),
   "status": zod.string(),
   "isTeamLead": zod.boolean().optional(),
   "role": zod.string().optional(),
@@ -1755,7 +2196,17 @@ export const ListMyAssignmentsResponseItem = zod.object({
   "checkoutLat": zod.number().nullish(),
   "checkoutLng": zod.number().nullish(),
   "usher": zod.object({
-  "id": zod.number().int(),
+  "additionalPhotoKey": zod.string().nullish(),
+  "age": zod.int().nullish(),
+  "major": zod.string().min(1).max(listMyAssignmentsResponseEventAssignmentsItemUsherMajorMax).nullish(),
+  "university": zod.string().min(1).max(listMyAssignmentsResponseEventAssignmentsItemUsherUniversityMax).nullish(),
+  "weight": zod.number().min(1).max(listMyAssignmentsResponseEventAssignmentsItemUsherWeightMax).nullish(),
+  "bloodType": zod.enum(['A+', 'A-', 'B+', 'B-', 'AB+', 'AB-', 'O+', 'O-', 'unknown']).nullish(),
+  "sosMobileNumber": zod.string().regex(listMyAssignmentsResponseEventAssignmentsItemUsherSosMobileNumberRegExp).nullish(),
+  "fullTimeJob": zod.string().min(1).max(listMyAssignmentsResponseEventAssignmentsItemUsherFullTimeJobMax).nullish(),
+  "carAvailable": zod.boolean().nullish(),
+  "school": zod.string().min(1).max(listMyAssignmentsResponseEventAssignmentsItemUsherSchoolMax).nullish(),
+  "id": zod.int(),
   "fullName": zod.string(),
   "phone": zod.string(),
   "email": zod.string(),
@@ -1770,13 +2221,13 @@ export const ListMyAssignmentsResponseItem = zod.object({
   "shortsSize": zod.string().nullish(),
   "gender": zod.string().nullish(),
   "dateOfBirth": zod.coerce.date().nullish(),
-  "height": zod.number().int().nullish(),
+  "height": zod.int().nullish(),
   "languages": zod.array(zod.string()).nullish(),
   "status": zod.string(),
   "avgRating": zod.number(),
   "balance": zod.number(),
   "createdAt": zod.coerce.date(),
-  "version": zod.number().int().optional(),
+  "version": zod.int().optional(),
   "paymentMethod": zod.string().nullish(),
   "paymentMethodDetails": zod.string().nullish(),
   "profilePhotoKey": zod.string().nullish(),
@@ -1795,16 +2246,16 @@ export const ListMyAssignmentsResponseItem = zod.object({
   "checkinPhotoKey": zod.string().nullish()
 })),
   "deductionRules": zod.array(zod.object({
-  "id": zod.number().int(),
-  "eventId": zod.number().int(),
+  "id": zod.int(),
+  "eventId": zod.int(),
   "ruleType": zod.string(),
   "amount": zod.number(),
   "triggerType": zod.string().default(listMyAssignmentsResponseEventDeductionRulesItemTriggerTypeDefault),
-  "thresholdMinutes": zod.number().int().nullish().default(listMyAssignmentsResponseEventDeductionRulesItemThresholdMinutesDefault)
+  "thresholdMinutes": zod.int().nullish().default(listMyAssignmentsResponseEventDeductionRulesItemThresholdMinutesDefault)
 })).optional()
 }),
   "teamMembers": zod.array(zod.object({
-  "id": zod.number().int(),
+  "id": zod.int(),
   "fullName": zod.string(),
   "profilePhotoUrl": zod.string().nullish(),
   "isTeamLead": zod.boolean(),
@@ -1813,8 +2264,8 @@ export const ListMyAssignmentsResponseItem = zod.object({
   "status": zod.string().optional()
 })).optional(),
   "team": zod.object({
-  "id": zod.number().int(),
-  "eventId": zod.number().int(),
+  "id": zod.int(),
+  "eventId": zod.int(),
   "name": zod.string(),
   "createdAt": zod.coerce.date()
 }).optional(),
@@ -1832,22 +2283,33 @@ export const AcceptAssignmentParams = zod.object({
   "assignmentId": zod.coerce.number().int()
 })
 
+export const acceptAssignmentResponseEventAssignmentsItemUsherMajorMax = 255;
+
+export const acceptAssignmentResponseEventAssignmentsItemUsherUniversityMax = 255;
+
+export const acceptAssignmentResponseEventAssignmentsItemUsherWeightMax = 500;
+
+export const acceptAssignmentResponseEventAssignmentsItemUsherSosMobileNumberRegExp = new RegExp('^\\+?[0-9][0-9 ()-]{6,24}$');
+export const acceptAssignmentResponseEventAssignmentsItemUsherFullTimeJobMax = 255;
+
+export const acceptAssignmentResponseEventAssignmentsItemUsherSchoolMax = 255;
+
 export const acceptAssignmentResponseEventDeductionRulesItemTriggerTypeDefault = `always`;
 export const acceptAssignmentResponseEventDeductionRulesItemThresholdMinutesDefault = 0;
 
 export const AcceptAssignmentResponse = zod.object({
-  "id": zod.number().int(),
-  "eventId": zod.number().int(),
-  "eventTeamId": zod.number().int().nullish(),
+  "id": zod.int(),
+  "eventId": zod.int(),
+  "eventTeamId": zod.int().nullish(),
   "status": zod.string(),
   "isTeamLead": zod.boolean().optional(),
   "role": zod.string().optional(),
-  "overriddenPay": zod.number().int().nullish(),
+  "overriddenPay": zod.int().nullish(),
   "checkinTime": zod.string().nullish(),
   "checkoutTime": zod.string().nullish(),
   "checkinMethod": zod.string().nullish(),
   "event": zod.object({
-  "id": zod.number().int(),
+  "id": zod.int(),
   "title": zod.string(),
   "eventLocName": zod.string().nullish(),
   "eventLocUrl": zod.string().nullish(),
@@ -1859,7 +2321,7 @@ export const AcceptAssignmentResponse = zod.object({
   "instructions": zod.string().nullish(),
   "startTime": zod.coerce.date(),
   "endTime": zod.coerce.date(),
-  "checkinRadiusM": zod.number().int().optional(),
+  "checkinRadiusM": zod.int().optional(),
   "budget": zod.number().optional(),
   "leaderRate": zod.number().optional(),
   "regularRate": zod.number().optional(),
@@ -1867,13 +2329,13 @@ export const AcceptAssignmentResponse = zod.object({
   "contactName": zod.string().nullish(),
   "contactPhone": zod.string().nullish(),
   "status": zod.string(),
-  "version": zod.number().int().optional(),
-  "createdByAdminId": zod.number().int().nullish(),
+  "version": zod.int().optional(),
+  "createdByAdminId": zod.int().nullish(),
   "assignments": zod.array(zod.object({
-  "id": zod.number().int(),
-  "eventId": zod.number().int(),
-  "eventTeamId": zod.number().int().nullish(),
-  "usherId": zod.number().int(),
+  "id": zod.int(),
+  "eventId": zod.int(),
+  "eventTeamId": zod.int().nullish(),
+  "usherId": zod.int(),
   "status": zod.string(),
   "isTeamLead": zod.boolean().optional(),
   "role": zod.string().optional(),
@@ -1886,7 +2348,17 @@ export const AcceptAssignmentResponse = zod.object({
   "checkoutLat": zod.number().nullish(),
   "checkoutLng": zod.number().nullish(),
   "usher": zod.object({
-  "id": zod.number().int(),
+  "additionalPhotoKey": zod.string().nullish(),
+  "age": zod.int().nullish(),
+  "major": zod.string().min(1).max(acceptAssignmentResponseEventAssignmentsItemUsherMajorMax).nullish(),
+  "university": zod.string().min(1).max(acceptAssignmentResponseEventAssignmentsItemUsherUniversityMax).nullish(),
+  "weight": zod.number().min(1).max(acceptAssignmentResponseEventAssignmentsItemUsherWeightMax).nullish(),
+  "bloodType": zod.enum(['A+', 'A-', 'B+', 'B-', 'AB+', 'AB-', 'O+', 'O-', 'unknown']).nullish(),
+  "sosMobileNumber": zod.string().regex(acceptAssignmentResponseEventAssignmentsItemUsherSosMobileNumberRegExp).nullish(),
+  "fullTimeJob": zod.string().min(1).max(acceptAssignmentResponseEventAssignmentsItemUsherFullTimeJobMax).nullish(),
+  "carAvailable": zod.boolean().nullish(),
+  "school": zod.string().min(1).max(acceptAssignmentResponseEventAssignmentsItemUsherSchoolMax).nullish(),
+  "id": zod.int(),
   "fullName": zod.string(),
   "phone": zod.string(),
   "email": zod.string(),
@@ -1901,13 +2373,13 @@ export const AcceptAssignmentResponse = zod.object({
   "shortsSize": zod.string().nullish(),
   "gender": zod.string().nullish(),
   "dateOfBirth": zod.coerce.date().nullish(),
-  "height": zod.number().int().nullish(),
+  "height": zod.int().nullish(),
   "languages": zod.array(zod.string()).nullish(),
   "status": zod.string(),
   "avgRating": zod.number(),
   "balance": zod.number(),
   "createdAt": zod.coerce.date(),
-  "version": zod.number().int().optional(),
+  "version": zod.int().optional(),
   "paymentMethod": zod.string().nullish(),
   "paymentMethodDetails": zod.string().nullish(),
   "profilePhotoKey": zod.string().nullish(),
@@ -1926,16 +2398,16 @@ export const AcceptAssignmentResponse = zod.object({
   "checkinPhotoKey": zod.string().nullish()
 })),
   "deductionRules": zod.array(zod.object({
-  "id": zod.number().int(),
-  "eventId": zod.number().int(),
+  "id": zod.int(),
+  "eventId": zod.int(),
   "ruleType": zod.string(),
   "amount": zod.number(),
   "triggerType": zod.string().default(acceptAssignmentResponseEventDeductionRulesItemTriggerTypeDefault),
-  "thresholdMinutes": zod.number().int().nullish().default(acceptAssignmentResponseEventDeductionRulesItemThresholdMinutesDefault)
+  "thresholdMinutes": zod.int().nullish().default(acceptAssignmentResponseEventDeductionRulesItemThresholdMinutesDefault)
 })).optional()
 }),
   "teamMembers": zod.array(zod.object({
-  "id": zod.number().int(),
+  "id": zod.int(),
   "fullName": zod.string(),
   "profilePhotoUrl": zod.string().nullish(),
   "isTeamLead": zod.boolean(),
@@ -1944,8 +2416,8 @@ export const AcceptAssignmentResponse = zod.object({
   "status": zod.string().optional()
 })).optional(),
   "team": zod.object({
-  "id": zod.number().int(),
-  "eventId": zod.number().int(),
+  "id": zod.int(),
+  "eventId": zod.int(),
   "name": zod.string(),
   "createdAt": zod.coerce.date()
 }).optional(),
@@ -1966,22 +2438,33 @@ export const DeclineAssignmentBody = zod.object({
   "reason": zod.string().nullish()
 })
 
+export const declineAssignmentResponseEventAssignmentsItemUsherMajorMax = 255;
+
+export const declineAssignmentResponseEventAssignmentsItemUsherUniversityMax = 255;
+
+export const declineAssignmentResponseEventAssignmentsItemUsherWeightMax = 500;
+
+export const declineAssignmentResponseEventAssignmentsItemUsherSosMobileNumberRegExp = new RegExp('^\\+?[0-9][0-9 ()-]{6,24}$');
+export const declineAssignmentResponseEventAssignmentsItemUsherFullTimeJobMax = 255;
+
+export const declineAssignmentResponseEventAssignmentsItemUsherSchoolMax = 255;
+
 export const declineAssignmentResponseEventDeductionRulesItemTriggerTypeDefault = `always`;
 export const declineAssignmentResponseEventDeductionRulesItemThresholdMinutesDefault = 0;
 
 export const DeclineAssignmentResponse = zod.object({
-  "id": zod.number().int(),
-  "eventId": zod.number().int(),
-  "eventTeamId": zod.number().int().nullish(),
+  "id": zod.int(),
+  "eventId": zod.int(),
+  "eventTeamId": zod.int().nullish(),
   "status": zod.string(),
   "isTeamLead": zod.boolean().optional(),
   "role": zod.string().optional(),
-  "overriddenPay": zod.number().int().nullish(),
+  "overriddenPay": zod.int().nullish(),
   "checkinTime": zod.string().nullish(),
   "checkoutTime": zod.string().nullish(),
   "checkinMethod": zod.string().nullish(),
   "event": zod.object({
-  "id": zod.number().int(),
+  "id": zod.int(),
   "title": zod.string(),
   "eventLocName": zod.string().nullish(),
   "eventLocUrl": zod.string().nullish(),
@@ -1993,7 +2476,7 @@ export const DeclineAssignmentResponse = zod.object({
   "instructions": zod.string().nullish(),
   "startTime": zod.coerce.date(),
   "endTime": zod.coerce.date(),
-  "checkinRadiusM": zod.number().int().optional(),
+  "checkinRadiusM": zod.int().optional(),
   "budget": zod.number().optional(),
   "leaderRate": zod.number().optional(),
   "regularRate": zod.number().optional(),
@@ -2001,13 +2484,13 @@ export const DeclineAssignmentResponse = zod.object({
   "contactName": zod.string().nullish(),
   "contactPhone": zod.string().nullish(),
   "status": zod.string(),
-  "version": zod.number().int().optional(),
-  "createdByAdminId": zod.number().int().nullish(),
+  "version": zod.int().optional(),
+  "createdByAdminId": zod.int().nullish(),
   "assignments": zod.array(zod.object({
-  "id": zod.number().int(),
-  "eventId": zod.number().int(),
-  "eventTeamId": zod.number().int().nullish(),
-  "usherId": zod.number().int(),
+  "id": zod.int(),
+  "eventId": zod.int(),
+  "eventTeamId": zod.int().nullish(),
+  "usherId": zod.int(),
   "status": zod.string(),
   "isTeamLead": zod.boolean().optional(),
   "role": zod.string().optional(),
@@ -2020,7 +2503,17 @@ export const DeclineAssignmentResponse = zod.object({
   "checkoutLat": zod.number().nullish(),
   "checkoutLng": zod.number().nullish(),
   "usher": zod.object({
-  "id": zod.number().int(),
+  "additionalPhotoKey": zod.string().nullish(),
+  "age": zod.int().nullish(),
+  "major": zod.string().min(1).max(declineAssignmentResponseEventAssignmentsItemUsherMajorMax).nullish(),
+  "university": zod.string().min(1).max(declineAssignmentResponseEventAssignmentsItemUsherUniversityMax).nullish(),
+  "weight": zod.number().min(1).max(declineAssignmentResponseEventAssignmentsItemUsherWeightMax).nullish(),
+  "bloodType": zod.enum(['A+', 'A-', 'B+', 'B-', 'AB+', 'AB-', 'O+', 'O-', 'unknown']).nullish(),
+  "sosMobileNumber": zod.string().regex(declineAssignmentResponseEventAssignmentsItemUsherSosMobileNumberRegExp).nullish(),
+  "fullTimeJob": zod.string().min(1).max(declineAssignmentResponseEventAssignmentsItemUsherFullTimeJobMax).nullish(),
+  "carAvailable": zod.boolean().nullish(),
+  "school": zod.string().min(1).max(declineAssignmentResponseEventAssignmentsItemUsherSchoolMax).nullish(),
+  "id": zod.int(),
   "fullName": zod.string(),
   "phone": zod.string(),
   "email": zod.string(),
@@ -2035,13 +2528,13 @@ export const DeclineAssignmentResponse = zod.object({
   "shortsSize": zod.string().nullish(),
   "gender": zod.string().nullish(),
   "dateOfBirth": zod.coerce.date().nullish(),
-  "height": zod.number().int().nullish(),
+  "height": zod.int().nullish(),
   "languages": zod.array(zod.string()).nullish(),
   "status": zod.string(),
   "avgRating": zod.number(),
   "balance": zod.number(),
   "createdAt": zod.coerce.date(),
-  "version": zod.number().int().optional(),
+  "version": zod.int().optional(),
   "paymentMethod": zod.string().nullish(),
   "paymentMethodDetails": zod.string().nullish(),
   "profilePhotoKey": zod.string().nullish(),
@@ -2060,16 +2553,16 @@ export const DeclineAssignmentResponse = zod.object({
   "checkinPhotoKey": zod.string().nullish()
 })),
   "deductionRules": zod.array(zod.object({
-  "id": zod.number().int(),
-  "eventId": zod.number().int(),
+  "id": zod.int(),
+  "eventId": zod.int(),
   "ruleType": zod.string(),
   "amount": zod.number(),
   "triggerType": zod.string().default(declineAssignmentResponseEventDeductionRulesItemTriggerTypeDefault),
-  "thresholdMinutes": zod.number().int().nullish().default(declineAssignmentResponseEventDeductionRulesItemThresholdMinutesDefault)
+  "thresholdMinutes": zod.int().nullish().default(declineAssignmentResponseEventDeductionRulesItemThresholdMinutesDefault)
 })).optional()
 }),
   "teamMembers": zod.array(zod.object({
-  "id": zod.number().int(),
+  "id": zod.int(),
   "fullName": zod.string(),
   "profilePhotoUrl": zod.string().nullish(),
   "isTeamLead": zod.boolean(),
@@ -2078,8 +2571,8 @@ export const DeclineAssignmentResponse = zod.object({
   "status": zod.string().optional()
 })).optional(),
   "team": zod.object({
-  "id": zod.number().int(),
-  "eventId": zod.number().int(),
+  "id": zod.int(),
+  "eventId": zod.int(),
   "name": zod.string(),
   "createdAt": zod.coerce.date()
 }).optional(),
@@ -2102,22 +2595,33 @@ export const UsherCheckinBody = zod.object({
   "checkinPhotoKey": zod.string().nullish()
 })
 
+export const usherCheckinResponseEventAssignmentsItemUsherMajorMax = 255;
+
+export const usherCheckinResponseEventAssignmentsItemUsherUniversityMax = 255;
+
+export const usherCheckinResponseEventAssignmentsItemUsherWeightMax = 500;
+
+export const usherCheckinResponseEventAssignmentsItemUsherSosMobileNumberRegExp = new RegExp('^\\+?[0-9][0-9 ()-]{6,24}$');
+export const usherCheckinResponseEventAssignmentsItemUsherFullTimeJobMax = 255;
+
+export const usherCheckinResponseEventAssignmentsItemUsherSchoolMax = 255;
+
 export const usherCheckinResponseEventDeductionRulesItemTriggerTypeDefault = `always`;
 export const usherCheckinResponseEventDeductionRulesItemThresholdMinutesDefault = 0;
 
 export const UsherCheckinResponse = zod.object({
-  "id": zod.number().int(),
-  "eventId": zod.number().int(),
-  "eventTeamId": zod.number().int().nullish(),
+  "id": zod.int(),
+  "eventId": zod.int(),
+  "eventTeamId": zod.int().nullish(),
   "status": zod.string(),
   "isTeamLead": zod.boolean().optional(),
   "role": zod.string().optional(),
-  "overriddenPay": zod.number().int().nullish(),
+  "overriddenPay": zod.int().nullish(),
   "checkinTime": zod.string().nullish(),
   "checkoutTime": zod.string().nullish(),
   "checkinMethod": zod.string().nullish(),
   "event": zod.object({
-  "id": zod.number().int(),
+  "id": zod.int(),
   "title": zod.string(),
   "eventLocName": zod.string().nullish(),
   "eventLocUrl": zod.string().nullish(),
@@ -2129,7 +2633,7 @@ export const UsherCheckinResponse = zod.object({
   "instructions": zod.string().nullish(),
   "startTime": zod.coerce.date(),
   "endTime": zod.coerce.date(),
-  "checkinRadiusM": zod.number().int().optional(),
+  "checkinRadiusM": zod.int().optional(),
   "budget": zod.number().optional(),
   "leaderRate": zod.number().optional(),
   "regularRate": zod.number().optional(),
@@ -2137,13 +2641,13 @@ export const UsherCheckinResponse = zod.object({
   "contactName": zod.string().nullish(),
   "contactPhone": zod.string().nullish(),
   "status": zod.string(),
-  "version": zod.number().int().optional(),
-  "createdByAdminId": zod.number().int().nullish(),
+  "version": zod.int().optional(),
+  "createdByAdminId": zod.int().nullish(),
   "assignments": zod.array(zod.object({
-  "id": zod.number().int(),
-  "eventId": zod.number().int(),
-  "eventTeamId": zod.number().int().nullish(),
-  "usherId": zod.number().int(),
+  "id": zod.int(),
+  "eventId": zod.int(),
+  "eventTeamId": zod.int().nullish(),
+  "usherId": zod.int(),
   "status": zod.string(),
   "isTeamLead": zod.boolean().optional(),
   "role": zod.string().optional(),
@@ -2156,7 +2660,17 @@ export const UsherCheckinResponse = zod.object({
   "checkoutLat": zod.number().nullish(),
   "checkoutLng": zod.number().nullish(),
   "usher": zod.object({
-  "id": zod.number().int(),
+  "additionalPhotoKey": zod.string().nullish(),
+  "age": zod.int().nullish(),
+  "major": zod.string().min(1).max(usherCheckinResponseEventAssignmentsItemUsherMajorMax).nullish(),
+  "university": zod.string().min(1).max(usherCheckinResponseEventAssignmentsItemUsherUniversityMax).nullish(),
+  "weight": zod.number().min(1).max(usherCheckinResponseEventAssignmentsItemUsherWeightMax).nullish(),
+  "bloodType": zod.enum(['A+', 'A-', 'B+', 'B-', 'AB+', 'AB-', 'O+', 'O-', 'unknown']).nullish(),
+  "sosMobileNumber": zod.string().regex(usherCheckinResponseEventAssignmentsItemUsherSosMobileNumberRegExp).nullish(),
+  "fullTimeJob": zod.string().min(1).max(usherCheckinResponseEventAssignmentsItemUsherFullTimeJobMax).nullish(),
+  "carAvailable": zod.boolean().nullish(),
+  "school": zod.string().min(1).max(usherCheckinResponseEventAssignmentsItemUsherSchoolMax).nullish(),
+  "id": zod.int(),
   "fullName": zod.string(),
   "phone": zod.string(),
   "email": zod.string(),
@@ -2171,13 +2685,13 @@ export const UsherCheckinResponse = zod.object({
   "shortsSize": zod.string().nullish(),
   "gender": zod.string().nullish(),
   "dateOfBirth": zod.coerce.date().nullish(),
-  "height": zod.number().int().nullish(),
+  "height": zod.int().nullish(),
   "languages": zod.array(zod.string()).nullish(),
   "status": zod.string(),
   "avgRating": zod.number(),
   "balance": zod.number(),
   "createdAt": zod.coerce.date(),
-  "version": zod.number().int().optional(),
+  "version": zod.int().optional(),
   "paymentMethod": zod.string().nullish(),
   "paymentMethodDetails": zod.string().nullish(),
   "profilePhotoKey": zod.string().nullish(),
@@ -2196,16 +2710,16 @@ export const UsherCheckinResponse = zod.object({
   "checkinPhotoKey": zod.string().nullish()
 })),
   "deductionRules": zod.array(zod.object({
-  "id": zod.number().int(),
-  "eventId": zod.number().int(),
+  "id": zod.int(),
+  "eventId": zod.int(),
   "ruleType": zod.string(),
   "amount": zod.number(),
   "triggerType": zod.string().default(usherCheckinResponseEventDeductionRulesItemTriggerTypeDefault),
-  "thresholdMinutes": zod.number().int().nullish().default(usherCheckinResponseEventDeductionRulesItemThresholdMinutesDefault)
+  "thresholdMinutes": zod.int().nullish().default(usherCheckinResponseEventDeductionRulesItemThresholdMinutesDefault)
 })).optional()
 }),
   "teamMembers": zod.array(zod.object({
-  "id": zod.number().int(),
+  "id": zod.int(),
   "fullName": zod.string(),
   "profilePhotoUrl": zod.string().nullish(),
   "isTeamLead": zod.boolean(),
@@ -2214,8 +2728,8 @@ export const UsherCheckinResponse = zod.object({
   "status": zod.string().optional()
 })).optional(),
   "team": zod.object({
-  "id": zod.number().int(),
-  "eventId": zod.number().int(),
+  "id": zod.int(),
+  "eventId": zod.int(),
   "name": zod.string(),
   "createdAt": zod.coerce.date()
 }).optional(),
@@ -2238,22 +2752,33 @@ export const UsherCheckoutBody = zod.object({
   "checkinPhotoKey": zod.string().nullish()
 })
 
+export const usherCheckoutResponseEventAssignmentsItemUsherMajorMax = 255;
+
+export const usherCheckoutResponseEventAssignmentsItemUsherUniversityMax = 255;
+
+export const usherCheckoutResponseEventAssignmentsItemUsherWeightMax = 500;
+
+export const usherCheckoutResponseEventAssignmentsItemUsherSosMobileNumberRegExp = new RegExp('^\\+?[0-9][0-9 ()-]{6,24}$');
+export const usherCheckoutResponseEventAssignmentsItemUsherFullTimeJobMax = 255;
+
+export const usherCheckoutResponseEventAssignmentsItemUsherSchoolMax = 255;
+
 export const usherCheckoutResponseEventDeductionRulesItemTriggerTypeDefault = `always`;
 export const usherCheckoutResponseEventDeductionRulesItemThresholdMinutesDefault = 0;
 
 export const UsherCheckoutResponse = zod.object({
-  "id": zod.number().int(),
-  "eventId": zod.number().int(),
-  "eventTeamId": zod.number().int().nullish(),
+  "id": zod.int(),
+  "eventId": zod.int(),
+  "eventTeamId": zod.int().nullish(),
   "status": zod.string(),
   "isTeamLead": zod.boolean().optional(),
   "role": zod.string().optional(),
-  "overriddenPay": zod.number().int().nullish(),
+  "overriddenPay": zod.int().nullish(),
   "checkinTime": zod.string().nullish(),
   "checkoutTime": zod.string().nullish(),
   "checkinMethod": zod.string().nullish(),
   "event": zod.object({
-  "id": zod.number().int(),
+  "id": zod.int(),
   "title": zod.string(),
   "eventLocName": zod.string().nullish(),
   "eventLocUrl": zod.string().nullish(),
@@ -2265,7 +2790,7 @@ export const UsherCheckoutResponse = zod.object({
   "instructions": zod.string().nullish(),
   "startTime": zod.coerce.date(),
   "endTime": zod.coerce.date(),
-  "checkinRadiusM": zod.number().int().optional(),
+  "checkinRadiusM": zod.int().optional(),
   "budget": zod.number().optional(),
   "leaderRate": zod.number().optional(),
   "regularRate": zod.number().optional(),
@@ -2273,13 +2798,13 @@ export const UsherCheckoutResponse = zod.object({
   "contactName": zod.string().nullish(),
   "contactPhone": zod.string().nullish(),
   "status": zod.string(),
-  "version": zod.number().int().optional(),
-  "createdByAdminId": zod.number().int().nullish(),
+  "version": zod.int().optional(),
+  "createdByAdminId": zod.int().nullish(),
   "assignments": zod.array(zod.object({
-  "id": zod.number().int(),
-  "eventId": zod.number().int(),
-  "eventTeamId": zod.number().int().nullish(),
-  "usherId": zod.number().int(),
+  "id": zod.int(),
+  "eventId": zod.int(),
+  "eventTeamId": zod.int().nullish(),
+  "usherId": zod.int(),
   "status": zod.string(),
   "isTeamLead": zod.boolean().optional(),
   "role": zod.string().optional(),
@@ -2292,7 +2817,17 @@ export const UsherCheckoutResponse = zod.object({
   "checkoutLat": zod.number().nullish(),
   "checkoutLng": zod.number().nullish(),
   "usher": zod.object({
-  "id": zod.number().int(),
+  "additionalPhotoKey": zod.string().nullish(),
+  "age": zod.int().nullish(),
+  "major": zod.string().min(1).max(usherCheckoutResponseEventAssignmentsItemUsherMajorMax).nullish(),
+  "university": zod.string().min(1).max(usherCheckoutResponseEventAssignmentsItemUsherUniversityMax).nullish(),
+  "weight": zod.number().min(1).max(usherCheckoutResponseEventAssignmentsItemUsherWeightMax).nullish(),
+  "bloodType": zod.enum(['A+', 'A-', 'B+', 'B-', 'AB+', 'AB-', 'O+', 'O-', 'unknown']).nullish(),
+  "sosMobileNumber": zod.string().regex(usherCheckoutResponseEventAssignmentsItemUsherSosMobileNumberRegExp).nullish(),
+  "fullTimeJob": zod.string().min(1).max(usherCheckoutResponseEventAssignmentsItemUsherFullTimeJobMax).nullish(),
+  "carAvailable": zod.boolean().nullish(),
+  "school": zod.string().min(1).max(usherCheckoutResponseEventAssignmentsItemUsherSchoolMax).nullish(),
+  "id": zod.int(),
   "fullName": zod.string(),
   "phone": zod.string(),
   "email": zod.string(),
@@ -2307,13 +2842,13 @@ export const UsherCheckoutResponse = zod.object({
   "shortsSize": zod.string().nullish(),
   "gender": zod.string().nullish(),
   "dateOfBirth": zod.coerce.date().nullish(),
-  "height": zod.number().int().nullish(),
+  "height": zod.int().nullish(),
   "languages": zod.array(zod.string()).nullish(),
   "status": zod.string(),
   "avgRating": zod.number(),
   "balance": zod.number(),
   "createdAt": zod.coerce.date(),
-  "version": zod.number().int().optional(),
+  "version": zod.int().optional(),
   "paymentMethod": zod.string().nullish(),
   "paymentMethodDetails": zod.string().nullish(),
   "profilePhotoKey": zod.string().nullish(),
@@ -2332,16 +2867,16 @@ export const UsherCheckoutResponse = zod.object({
   "checkinPhotoKey": zod.string().nullish()
 })),
   "deductionRules": zod.array(zod.object({
-  "id": zod.number().int(),
-  "eventId": zod.number().int(),
+  "id": zod.int(),
+  "eventId": zod.int(),
   "ruleType": zod.string(),
   "amount": zod.number(),
   "triggerType": zod.string().default(usherCheckoutResponseEventDeductionRulesItemTriggerTypeDefault),
-  "thresholdMinutes": zod.number().int().nullish().default(usherCheckoutResponseEventDeductionRulesItemThresholdMinutesDefault)
+  "thresholdMinutes": zod.int().nullish().default(usherCheckoutResponseEventDeductionRulesItemThresholdMinutesDefault)
 })).optional()
 }),
   "teamMembers": zod.array(zod.object({
-  "id": zod.number().int(),
+  "id": zod.int(),
   "fullName": zod.string(),
   "profilePhotoUrl": zod.string().nullish(),
   "isTeamLead": zod.boolean(),
@@ -2350,8 +2885,8 @@ export const UsherCheckoutResponse = zod.object({
   "status": zod.string().optional()
 })).optional(),
   "team": zod.object({
-  "id": zod.number().int(),
-  "eventId": zod.number().int(),
+  "id": zod.int(),
+  "eventId": zod.int(),
   "name": zod.string(),
   "createdAt": zod.coerce.date()
 }).optional(),
@@ -2372,23 +2907,34 @@ export const CancelAssignmentBody = zod.object({
   "reason": zod.string().nullish()
 })
 
+export const cancelAssignmentResponseAssignmentEventAssignmentsItemUsherMajorMax = 255;
+
+export const cancelAssignmentResponseAssignmentEventAssignmentsItemUsherUniversityMax = 255;
+
+export const cancelAssignmentResponseAssignmentEventAssignmentsItemUsherWeightMax = 500;
+
+export const cancelAssignmentResponseAssignmentEventAssignmentsItemUsherSosMobileNumberRegExp = new RegExp('^\\+?[0-9][0-9 ()-]{6,24}$');
+export const cancelAssignmentResponseAssignmentEventAssignmentsItemUsherFullTimeJobMax = 255;
+
+export const cancelAssignmentResponseAssignmentEventAssignmentsItemUsherSchoolMax = 255;
+
 export const cancelAssignmentResponseAssignmentEventDeductionRulesItemTriggerTypeDefault = `always`;
 export const cancelAssignmentResponseAssignmentEventDeductionRulesItemThresholdMinutesDefault = 0;
 
 export const CancelAssignmentResponse = zod.object({
   "assignment": zod.object({
-  "id": zod.number().int(),
-  "eventId": zod.number().int(),
-  "eventTeamId": zod.number().int().nullish(),
+  "id": zod.int(),
+  "eventId": zod.int(),
+  "eventTeamId": zod.int().nullish(),
   "status": zod.string(),
   "isTeamLead": zod.boolean().optional(),
   "role": zod.string().optional(),
-  "overriddenPay": zod.number().int().nullish(),
+  "overriddenPay": zod.int().nullish(),
   "checkinTime": zod.string().nullish(),
   "checkoutTime": zod.string().nullish(),
   "checkinMethod": zod.string().nullish(),
   "event": zod.object({
-  "id": zod.number().int(),
+  "id": zod.int(),
   "title": zod.string(),
   "eventLocName": zod.string().nullish(),
   "eventLocUrl": zod.string().nullish(),
@@ -2400,7 +2946,7 @@ export const CancelAssignmentResponse = zod.object({
   "instructions": zod.string().nullish(),
   "startTime": zod.coerce.date(),
   "endTime": zod.coerce.date(),
-  "checkinRadiusM": zod.number().int().optional(),
+  "checkinRadiusM": zod.int().optional(),
   "budget": zod.number().optional(),
   "leaderRate": zod.number().optional(),
   "regularRate": zod.number().optional(),
@@ -2408,13 +2954,13 @@ export const CancelAssignmentResponse = zod.object({
   "contactName": zod.string().nullish(),
   "contactPhone": zod.string().nullish(),
   "status": zod.string(),
-  "version": zod.number().int().optional(),
-  "createdByAdminId": zod.number().int().nullish(),
+  "version": zod.int().optional(),
+  "createdByAdminId": zod.int().nullish(),
   "assignments": zod.array(zod.object({
-  "id": zod.number().int(),
-  "eventId": zod.number().int(),
-  "eventTeamId": zod.number().int().nullish(),
-  "usherId": zod.number().int(),
+  "id": zod.int(),
+  "eventId": zod.int(),
+  "eventTeamId": zod.int().nullish(),
+  "usherId": zod.int(),
   "status": zod.string(),
   "isTeamLead": zod.boolean().optional(),
   "role": zod.string().optional(),
@@ -2427,7 +2973,17 @@ export const CancelAssignmentResponse = zod.object({
   "checkoutLat": zod.number().nullish(),
   "checkoutLng": zod.number().nullish(),
   "usher": zod.object({
-  "id": zod.number().int(),
+  "additionalPhotoKey": zod.string().nullish(),
+  "age": zod.int().nullish(),
+  "major": zod.string().min(1).max(cancelAssignmentResponseAssignmentEventAssignmentsItemUsherMajorMax).nullish(),
+  "university": zod.string().min(1).max(cancelAssignmentResponseAssignmentEventAssignmentsItemUsherUniversityMax).nullish(),
+  "weight": zod.number().min(1).max(cancelAssignmentResponseAssignmentEventAssignmentsItemUsherWeightMax).nullish(),
+  "bloodType": zod.enum(['A+', 'A-', 'B+', 'B-', 'AB+', 'AB-', 'O+', 'O-', 'unknown']).nullish(),
+  "sosMobileNumber": zod.string().regex(cancelAssignmentResponseAssignmentEventAssignmentsItemUsherSosMobileNumberRegExp).nullish(),
+  "fullTimeJob": zod.string().min(1).max(cancelAssignmentResponseAssignmentEventAssignmentsItemUsherFullTimeJobMax).nullish(),
+  "carAvailable": zod.boolean().nullish(),
+  "school": zod.string().min(1).max(cancelAssignmentResponseAssignmentEventAssignmentsItemUsherSchoolMax).nullish(),
+  "id": zod.int(),
   "fullName": zod.string(),
   "phone": zod.string(),
   "email": zod.string(),
@@ -2442,13 +2998,13 @@ export const CancelAssignmentResponse = zod.object({
   "shortsSize": zod.string().nullish(),
   "gender": zod.string().nullish(),
   "dateOfBirth": zod.coerce.date().nullish(),
-  "height": zod.number().int().nullish(),
+  "height": zod.int().nullish(),
   "languages": zod.array(zod.string()).nullish(),
   "status": zod.string(),
   "avgRating": zod.number(),
   "balance": zod.number(),
   "createdAt": zod.coerce.date(),
-  "version": zod.number().int().optional(),
+  "version": zod.int().optional(),
   "paymentMethod": zod.string().nullish(),
   "paymentMethodDetails": zod.string().nullish(),
   "profilePhotoKey": zod.string().nullish(),
@@ -2467,16 +3023,16 @@ export const CancelAssignmentResponse = zod.object({
   "checkinPhotoKey": zod.string().nullish()
 })),
   "deductionRules": zod.array(zod.object({
-  "id": zod.number().int(),
-  "eventId": zod.number().int(),
+  "id": zod.int(),
+  "eventId": zod.int(),
   "ruleType": zod.string(),
   "amount": zod.number(),
   "triggerType": zod.string().default(cancelAssignmentResponseAssignmentEventDeductionRulesItemTriggerTypeDefault),
-  "thresholdMinutes": zod.number().int().nullish().default(cancelAssignmentResponseAssignmentEventDeductionRulesItemThresholdMinutesDefault)
+  "thresholdMinutes": zod.int().nullish().default(cancelAssignmentResponseAssignmentEventDeductionRulesItemThresholdMinutesDefault)
 })).optional()
 }),
   "teamMembers": zod.array(zod.object({
-  "id": zod.number().int(),
+  "id": zod.int(),
   "fullName": zod.string(),
   "profilePhotoUrl": zod.string().nullish(),
   "isTeamLead": zod.boolean(),
@@ -2485,8 +3041,8 @@ export const CancelAssignmentResponse = zod.object({
   "status": zod.string().optional()
 })).optional(),
   "team": zod.object({
-  "id": zod.number().int(),
-  "eventId": zod.number().int(),
+  "id": zod.int(),
+  "eventId": zod.int(),
   "name": zod.string(),
   "createdAt": zod.coerce.date()
 }).optional(),
@@ -2495,8 +3051,8 @@ export const CancelAssignmentResponse = zod.object({
   "checkinPhotoKey": zod.string().nullish()
 }),
   "cancellation": zod.object({
-  "id": zod.number().int(),
-  "eventAssignmentId": zod.number().int(),
+  "id": zod.int(),
+  "eventAssignmentId": zod.int(),
   "cancelledAt": zod.coerce.date(),
   "reason": zod.string().nullish(),
   "penaltyApplied": zod.boolean().optional()
@@ -2514,22 +3070,33 @@ export const TeamCheckinMemberParams = zod.object({
   "usherId": zod.coerce.number().int()
 })
 
+export const teamCheckinMemberResponseEventAssignmentsItemUsherMajorMax = 255;
+
+export const teamCheckinMemberResponseEventAssignmentsItemUsherUniversityMax = 255;
+
+export const teamCheckinMemberResponseEventAssignmentsItemUsherWeightMax = 500;
+
+export const teamCheckinMemberResponseEventAssignmentsItemUsherSosMobileNumberRegExp = new RegExp('^\\+?[0-9][0-9 ()-]{6,24}$');
+export const teamCheckinMemberResponseEventAssignmentsItemUsherFullTimeJobMax = 255;
+
+export const teamCheckinMemberResponseEventAssignmentsItemUsherSchoolMax = 255;
+
 export const teamCheckinMemberResponseEventDeductionRulesItemTriggerTypeDefault = `always`;
 export const teamCheckinMemberResponseEventDeductionRulesItemThresholdMinutesDefault = 0;
 
 export const TeamCheckinMemberResponse = zod.object({
-  "id": zod.number().int(),
-  "eventId": zod.number().int(),
-  "eventTeamId": zod.number().int().nullish(),
+  "id": zod.int(),
+  "eventId": zod.int(),
+  "eventTeamId": zod.int().nullish(),
   "status": zod.string(),
   "isTeamLead": zod.boolean().optional(),
   "role": zod.string().optional(),
-  "overriddenPay": zod.number().int().nullish(),
+  "overriddenPay": zod.int().nullish(),
   "checkinTime": zod.string().nullish(),
   "checkoutTime": zod.string().nullish(),
   "checkinMethod": zod.string().nullish(),
   "event": zod.object({
-  "id": zod.number().int(),
+  "id": zod.int(),
   "title": zod.string(),
   "eventLocName": zod.string().nullish(),
   "eventLocUrl": zod.string().nullish(),
@@ -2541,7 +3108,7 @@ export const TeamCheckinMemberResponse = zod.object({
   "instructions": zod.string().nullish(),
   "startTime": zod.coerce.date(),
   "endTime": zod.coerce.date(),
-  "checkinRadiusM": zod.number().int().optional(),
+  "checkinRadiusM": zod.int().optional(),
   "budget": zod.number().optional(),
   "leaderRate": zod.number().optional(),
   "regularRate": zod.number().optional(),
@@ -2549,13 +3116,13 @@ export const TeamCheckinMemberResponse = zod.object({
   "contactName": zod.string().nullish(),
   "contactPhone": zod.string().nullish(),
   "status": zod.string(),
-  "version": zod.number().int().optional(),
-  "createdByAdminId": zod.number().int().nullish(),
+  "version": zod.int().optional(),
+  "createdByAdminId": zod.int().nullish(),
   "assignments": zod.array(zod.object({
-  "id": zod.number().int(),
-  "eventId": zod.number().int(),
-  "eventTeamId": zod.number().int().nullish(),
-  "usherId": zod.number().int(),
+  "id": zod.int(),
+  "eventId": zod.int(),
+  "eventTeamId": zod.int().nullish(),
+  "usherId": zod.int(),
   "status": zod.string(),
   "isTeamLead": zod.boolean().optional(),
   "role": zod.string().optional(),
@@ -2568,7 +3135,17 @@ export const TeamCheckinMemberResponse = zod.object({
   "checkoutLat": zod.number().nullish(),
   "checkoutLng": zod.number().nullish(),
   "usher": zod.object({
-  "id": zod.number().int(),
+  "additionalPhotoKey": zod.string().nullish(),
+  "age": zod.int().nullish(),
+  "major": zod.string().min(1).max(teamCheckinMemberResponseEventAssignmentsItemUsherMajorMax).nullish(),
+  "university": zod.string().min(1).max(teamCheckinMemberResponseEventAssignmentsItemUsherUniversityMax).nullish(),
+  "weight": zod.number().min(1).max(teamCheckinMemberResponseEventAssignmentsItemUsherWeightMax).nullish(),
+  "bloodType": zod.enum(['A+', 'A-', 'B+', 'B-', 'AB+', 'AB-', 'O+', 'O-', 'unknown']).nullish(),
+  "sosMobileNumber": zod.string().regex(teamCheckinMemberResponseEventAssignmentsItemUsherSosMobileNumberRegExp).nullish(),
+  "fullTimeJob": zod.string().min(1).max(teamCheckinMemberResponseEventAssignmentsItemUsherFullTimeJobMax).nullish(),
+  "carAvailable": zod.boolean().nullish(),
+  "school": zod.string().min(1).max(teamCheckinMemberResponseEventAssignmentsItemUsherSchoolMax).nullish(),
+  "id": zod.int(),
   "fullName": zod.string(),
   "phone": zod.string(),
   "email": zod.string(),
@@ -2583,13 +3160,13 @@ export const TeamCheckinMemberResponse = zod.object({
   "shortsSize": zod.string().nullish(),
   "gender": zod.string().nullish(),
   "dateOfBirth": zod.coerce.date().nullish(),
-  "height": zod.number().int().nullish(),
+  "height": zod.int().nullish(),
   "languages": zod.array(zod.string()).nullish(),
   "status": zod.string(),
   "avgRating": zod.number(),
   "balance": zod.number(),
   "createdAt": zod.coerce.date(),
-  "version": zod.number().int().optional(),
+  "version": zod.int().optional(),
   "paymentMethod": zod.string().nullish(),
   "paymentMethodDetails": zod.string().nullish(),
   "profilePhotoKey": zod.string().nullish(),
@@ -2608,16 +3185,16 @@ export const TeamCheckinMemberResponse = zod.object({
   "checkinPhotoKey": zod.string().nullish()
 })),
   "deductionRules": zod.array(zod.object({
-  "id": zod.number().int(),
-  "eventId": zod.number().int(),
+  "id": zod.int(),
+  "eventId": zod.int(),
   "ruleType": zod.string(),
   "amount": zod.number(),
   "triggerType": zod.string().default(teamCheckinMemberResponseEventDeductionRulesItemTriggerTypeDefault),
-  "thresholdMinutes": zod.number().int().nullish().default(teamCheckinMemberResponseEventDeductionRulesItemThresholdMinutesDefault)
+  "thresholdMinutes": zod.int().nullish().default(teamCheckinMemberResponseEventDeductionRulesItemThresholdMinutesDefault)
 })).optional()
 }),
   "teamMembers": zod.array(zod.object({
-  "id": zod.number().int(),
+  "id": zod.int(),
   "fullName": zod.string(),
   "profilePhotoUrl": zod.string().nullish(),
   "isTeamLead": zod.boolean(),
@@ -2626,8 +3203,8 @@ export const TeamCheckinMemberResponse = zod.object({
   "status": zod.string().optional()
 })).optional(),
   "team": zod.object({
-  "id": zod.number().int(),
-  "eventId": zod.number().int(),
+  "id": zod.int(),
+  "eventId": zod.int(),
   "name": zod.string(),
   "createdAt": zod.coerce.date()
 }).optional(),
@@ -2643,9 +3220,9 @@ export const TeamCheckinMemberResponse = zod.object({
 export const GetMyBalanceResponse = zod.object({
   "balance": zod.number(),
   "recentTransactions": zod.array(zod.object({
-  "id": zod.number().int(),
-  "usherId": zod.number().int(),
-  "eventAssignmentId": zod.number().int().nullish(),
+  "id": zod.int(),
+  "usherId": zod.int(),
+  "eventAssignmentId": zod.int().nullish(),
   "amount": zod.number(),
   "type": zod.string(),
   "reason": zod.string().nullish(),
@@ -2663,9 +3240,9 @@ export const ListMyTransactionsQueryParams = zod.object({
 })
 
 export const ListMyTransactionsResponseItem = zod.object({
-  "id": zod.number().int(),
-  "usherId": zod.number().int(),
-  "eventAssignmentId": zod.number().int().nullish(),
+  "id": zod.int(),
+  "usherId": zod.int(),
+  "eventAssignmentId": zod.int().nullish(),
   "amount": zod.number(),
   "type": zod.string(),
   "reason": zod.string().nullish(),
@@ -2678,8 +3255,8 @@ export const ListMyTransactionsResponse = zod.array(ListMyTransactionsResponseIt
  * @summary List payout history for authenticated usher
  */
 export const ListMyPayoutsResponseItem = zod.object({
-  "id": zod.number().int(),
-  "usherId": zod.number().int(),
+  "id": zod.int(),
+  "usherId": zod.int(),
   "amount": zod.number(),
   "method": zod.string(),
   "status": zod.string(),
@@ -2696,8 +3273,8 @@ export const RequestMyPayoutBody = zod.object({
 })
 
 export const RequestMyPayoutResponse = zod.object({
-  "id": zod.number().int(),
-  "usherId": zod.number().int(),
+  "id": zod.int(),
+  "usherId": zod.int(),
   "amount": zod.number(),
   "method": zod.string(),
   "status": zod.string(),
@@ -2709,17 +3286,17 @@ export const RequestMyPayoutResponse = zod.object({
  * @summary Submit rating for a usher on an assignment
  */
 export const CreateRatingBody = zod.object({
-  "eventAssignmentId": zod.number().int(),
+  "eventAssignmentId": zod.int(),
   "ratedByType": zod.string(),
-  "ratingValue": zod.number().int(),
+  "ratingValue": zod.int(),
   "comment": zod.string().nullish()
 })
 
 export const CreateRatingResponse = zod.object({
-  "id": zod.number().int(),
-  "eventAssignmentId": zod.number().int(),
+  "id": zod.int(),
+  "eventAssignmentId": zod.int(),
   "ratedByType": zod.string(),
-  "ratingValue": zod.number().int(),
+  "ratingValue": zod.int(),
   "comment": zod.string().nullish()
 })
 
@@ -2732,16 +3309,16 @@ export const SubmitHolderRatingParams = zod.object({
 })
 
 export const SubmitHolderRatingBody = zod.object({
-  "eventAssignmentId": zod.number().int(),
-  "ratingValue": zod.number().int(),
+  "eventAssignmentId": zod.int(),
+  "ratingValue": zod.int(),
   "comment": zod.string().nullish()
 })
 
 export const SubmitHolderRatingResponse = zod.object({
-  "id": zod.number().int(),
-  "eventAssignmentId": zod.number().int(),
+  "id": zod.int(),
+  "eventAssignmentId": zod.int(),
   "ratedByType": zod.string(),
-  "ratingValue": zod.number().int(),
+  "ratingValue": zod.int(),
   "comment": zod.string().nullish()
 })
 
@@ -2750,10 +3327,10 @@ export const SubmitHolderRatingResponse = zod.object({
  * @summary List ratings for authenticated usher
  */
 export const ListMyRatingsResponseItem = zod.object({
-  "id": zod.number().int(),
-  "eventAssignmentId": zod.number().int(),
+  "id": zod.int(),
+  "eventAssignmentId": zod.int(),
   "ratedByType": zod.string(),
-  "ratingValue": zod.number().int(),
+  "ratingValue": zod.int(),
   "comment": zod.string().nullish()
 })
 export const ListMyRatingsResponse = zod.array(ListMyRatingsResponseItem)
@@ -2767,9 +3344,9 @@ export const ListMyNotificationsQueryParams = zod.object({
 })
 
 export const ListMyNotificationsResponseItem = zod.object({
-  "id": zod.number().int(),
+  "id": zod.int(),
   "recipientType": zod.string(),
-  "recipientId": zod.number().int(),
+  "recipientId": zod.int(),
   "type": zod.string(),
   "message": zod.string(),
   "isRead": zod.boolean(),
@@ -2803,9 +3380,9 @@ export const ListAllTransactionsQueryParams = zod.object({
 })
 
 export const ListAllTransactionsResponseItem = zod.object({
-  "id": zod.number().int(),
-  "usherId": zod.number().int(),
-  "eventAssignmentId": zod.number().int().nullish(),
+  "id": zod.int(),
+  "usherId": zod.int(),
+  "eventAssignmentId": zod.int().nullish(),
   "amount": zod.number(),
   "type": zod.string(),
   "reason": zod.string().nullish(),
@@ -2818,17 +3395,17 @@ export const ListAllTransactionsResponse = zod.array(ListAllTransactionsResponse
  * @summary Admin manually adjusts usher balance
  */
 export const CreateTransactionBody = zod.object({
-  "usherId": zod.number().int(),
-  "eventAssignmentId": zod.number().int().nullish(),
+  "usherId": zod.int(),
+  "eventAssignmentId": zod.int().nullish(),
   "amount": zod.number(),
   "type": zod.string(),
   "reason": zod.string().nullish()
 })
 
 export const CreateTransactionResponse = zod.object({
-  "id": zod.number().int(),
-  "usherId": zod.number().int(),
-  "eventAssignmentId": zod.number().int().nullish(),
+  "id": zod.int(),
+  "usherId": zod.int(),
+  "eventAssignmentId": zod.int().nullish(),
   "amount": zod.number(),
   "type": zod.string(),
   "reason": zod.string().nullish(),
@@ -2845,8 +3422,8 @@ export const ListAllPayoutsQueryParams = zod.object({
 })
 
 export const ListAllPayoutsResponseItem = zod.object({
-  "id": zod.number().int(),
-  "usherId": zod.number().int(),
+  "id": zod.int(),
+  "usherId": zod.int(),
   "amount": zod.number(),
   "method": zod.string(),
   "status": zod.string(),
@@ -2859,14 +3436,14 @@ export const ListAllPayoutsResponse = zod.array(ListAllPayoutsResponseItem)
  * @summary Create payout for usher (admin)
  */
 export const CreatePayoutBody = zod.object({
-  "usherId": zod.number().int(),
+  "usherId": zod.int(),
   "amount": zod.number(),
   "method": zod.string()
 })
 
 export const CreatePayoutResponse = zod.object({
-  "id": zod.number().int(),
-  "usherId": zod.number().int(),
+  "id": zod.int(),
+  "usherId": zod.int(),
   "amount": zod.number(),
   "method": zod.string(),
   "status": zod.string(),
@@ -2887,8 +3464,8 @@ export const UpdatePayoutStatusBody = zod.object({
 })
 
 export const UpdatePayoutStatusResponse = zod.object({
-  "id": zod.number().int(),
-  "usherId": zod.number().int(),
+  "id": zod.int(),
+  "usherId": zod.int(),
   "amount": zod.number(),
   "method": zod.string(),
   "status": zod.string(),
@@ -2932,11 +3509,11 @@ export const RegisterAdminBody = zod.object({
 })
 
 export const RegisterAdminResponse = zod.object({
-  "id": zod.number().int(),
+  "id": zod.int(),
   "name": zod.string(),
   "email": zod.string(),
   "role": zod.string(),
-  "createdByAdminId": zod.number().int().nullish(),
+  "createdByAdminId": zod.int().nullish(),
   "canManageFinance": zod.boolean().optional(),
   "createdAt": zod.coerce.date()
 })
@@ -2946,11 +3523,11 @@ export const RegisterAdminResponse = zod.object({
  * @summary List all admin accounts (super admin)
  */
 export const ListAdminsResponseItem = zod.object({
-  "id": zod.number().int(),
+  "id": zod.int(),
   "name": zod.string(),
   "email": zod.string(),
   "role": zod.string(),
-  "createdByAdminId": zod.number().int().nullish(),
+  "createdByAdminId": zod.int().nullish(),
   "canManageFinance": zod.boolean().optional(),
   "createdAt": zod.coerce.date()
 })
@@ -2962,18 +3539,18 @@ export const ListAdminsResponse = zod.array(ListAdminsResponseItem)
  */
 export const CreateAdminBody = zod.object({
   "name": zod.string(),
-  "email": zod.string().email(),
+  "email": zod.email(),
   "password": zod.string(),
   "role": zod.string(),
   "canManageFinance": zod.boolean().optional()
 })
 
 export const CreateAdminResponse = zod.object({
-  "id": zod.number().int(),
+  "id": zod.int(),
   "name": zod.string(),
   "email": zod.string(),
   "role": zod.string(),
-  "createdByAdminId": zod.number().int().nullish(),
+  "createdByAdminId": zod.int().nullish(),
   "canManageFinance": zod.boolean().optional(),
   "createdAt": zod.coerce.date()
 })
@@ -2993,11 +3570,11 @@ export const UpdateAdminBody = zod.object({
 })
 
 export const UpdateAdminResponse = zod.object({
-  "id": zod.number().int(),
+  "id": zod.int(),
   "name": zod.string(),
   "email": zod.string(),
   "role": zod.string(),
-  "createdByAdminId": zod.number().int().nullish(),
+  "createdByAdminId": zod.int().nullish(),
   "canManageFinance": zod.boolean().optional(),
   "createdAt": zod.coerce.date()
 })
@@ -3017,8 +3594,8 @@ export const DeleteAdminResponse = zod.void()
  * @summary List broadcast messages (admin)
  */
 export const ListBroadcastsResponseItem = zod.object({
-  "id": zod.number().int(),
-  "sentByAdminId": zod.number().int().nullish(),
+  "id": zod.int(),
+  "sentByAdminId": zod.int().nullish(),
   "message": zod.string(),
   "targetFilter": zod.string().nullish(),
   "sentAt": zod.coerce.date()
@@ -3035,8 +3612,8 @@ export const SendBroadcastBody = zod.object({
 })
 
 export const SendBroadcastResponse = zod.object({
-  "id": zod.number().int(),
-  "sentByAdminId": zod.number().int().nullish(),
+  "id": zod.int(),
+  "sentByAdminId": zod.int().nullish(),
   "message": zod.string(),
   "targetFilter": zod.string().nullish(),
   "sentAt": zod.coerce.date()
@@ -3056,11 +3633,11 @@ export const ListAuditLogQueryParams = zod.object({
 })
 
 export const ListAuditLogResponseItem = zod.object({
-  "id": zod.number().int(),
-  "adminId": zod.number().int().nullish(),
+  "id": zod.int(),
+  "adminId": zod.int().nullish(),
   "actionType": zod.string(),
   "targetTable": zod.string(),
-  "targetId": zod.number().int().nullish(),
+  "targetId": zod.int().nullish(),
   "targetName": zod.string().nullish(),
   "userAgent": zod.string().nullish(),
   "details": zod.string().nullish(),
@@ -3078,14 +3655,14 @@ export const ListExpiringDocumentsQueryParams = zod.object({
 })
 
 export const ListExpiringDocumentsResponseItem = zod.object({
-  "id": zod.number().int(),
-  "usherId": zod.number().int(),
+  "id": zod.int(),
+  "usherId": zod.int(),
   "docType": zod.string(),
   "fileUrl": zod.string().optional(),
   "expiryDate": zod.string(),
   "status": zod.string(),
   "usherName": zod.string(),
-  "daysUntilExpiry": zod.number().int().optional()
+  "daysUntilExpiry": zod.int().optional()
 })
 export const ListExpiringDocumentsResponse = zod.array(ListExpiringDocumentsResponseItem)
 
@@ -3102,25 +3679,25 @@ export const GetAdminDashboardQueryParams = zod.object({
 })
 
 export const GetAdminDashboardResponse = zod.object({
-  "totalActiveUshers": zod.number().int(),
-  "pendingApprovals": zod.number().int(),
-  "upcomingEventsThisWeek": zod.number().int(),
-  "waitlistCount": zod.number().int(),
-  "completedJobsCount": zod.number().int(),
-  "cancelledJobsCount": zod.number().int(),
-  "totalEvents": zod.number().int(),
-  "ongoingEvents": zod.number().int(),
+  "totalActiveUshers": zod.int(),
+  "pendingApprovals": zod.int(),
+  "upcomingEventsThisWeek": zod.int(),
+  "waitlistCount": zod.int(),
+  "completedJobsCount": zod.int(),
+  "cancelledJobsCount": zod.int(),
+  "totalEvents": zod.int(),
+  "ongoingEvents": zod.int(),
   "avgUsherRating": zod.number(),
-  "pendingPayouts": zod.number().int().nullable(),
+  "pendingPayouts": zod.int().nullable(),
   "totalPaidOutThisMonth": zod.number().nullable(),
   "totalBalanceOwed": zod.number(),
-  "expiringDocumentCount": zod.number().int().optional(),
+  "expiringDocumentCount": zod.int().optional(),
   "recentActivity": zod.array(zod.object({
-  "id": zod.number().int(),
-  "adminId": zod.number().int().nullish(),
+  "id": zod.int(),
+  "adminId": zod.int().nullish(),
   "actionType": zod.string(),
   "targetTable": zod.string(),
-  "targetId": zod.number().int().nullish(),
+  "targetId": zod.int().nullish(),
   "targetName": zod.string().nullish(),
   "userAgent": zod.string().nullish(),
   "details": zod.string().nullish(),
@@ -3129,8 +3706,8 @@ export const GetAdminDashboardResponse = zod.object({
 })),
   "eventTrends": zod.array(zod.object({
   "month": zod.string(),
-  "eventCount": zod.number().int(),
-  "completedCount": zod.number().int()
+  "eventCount": zod.int(),
+  "completedCount": zod.int()
 }))
 })
 
@@ -3143,10 +3720,10 @@ export const GetUsherStatsParams = zod.object({
 })
 
 export const GetUsherStatsResponse = zod.object({
-  "jobsCompleted": zod.number().int(),
+  "jobsCompleted": zod.int(),
   "avgRating": zod.number(),
-  "cancelCount": zod.number().int(),
-  "noShowCount": zod.number().int(),
+  "cancelCount": zod.int(),
+  "noShowCount": zod.int(),
   "totalEarned": zod.number().optional()
 })
 
@@ -3161,9 +3738,9 @@ export const GetEventStatsParams = zod.object({
 export const GetEventStatsResponse = zod.object({
   "attendanceRate": zod.number(),
   "punctualityRate": zod.number(),
-  "completedCount": zod.number().int(),
-  "cancelledCount": zod.number().int(),
-  "totalAssigned": zod.number().int().optional()
+  "completedCount": zod.int(),
+  "cancelledCount": zod.int(),
+  "totalAssigned": zod.int().optional()
 })
 
 
@@ -3174,15 +3751,15 @@ export const GetRatingConfigResponse = zod.object({
   "clientRatingWeight": zod.number().optional(),
   "punctualityWeight": zod.number().optional(),
   "reliabilityWeight": zod.number().optional(),
-  "gracePeriodMinutes": zod.number().int().optional(),
+  "gracePeriodMinutes": zod.int().optional(),
   "punctualityPenaltyPerInterval": zod.number().optional(),
-  "punctualityIntervalMinutes": zod.number().int().optional(),
-  "reliabilityWindowDays": zod.number().int().optional(),
+  "punctualityIntervalMinutes": zod.int().optional(),
+  "reliabilityWindowDays": zod.int().optional(),
   "noShowPenalty": zod.number().optional(),
   "lateCancellationPenalty": zod.number().optional(),
-  "lateCancellationWindowHours": zod.number().int().optional(),
-  "reliabilityFlagThreshold": zod.number().int().optional(),
-  "defaultSuspensionDays": zod.number().int().optional()
+  "lateCancellationWindowHours": zod.int().optional(),
+  "reliabilityFlagThreshold": zod.int().optional(),
+  "defaultSuspensionDays": zod.int().optional()
 })
 
 
@@ -3193,30 +3770,30 @@ export const UpdateRatingConfigBody = zod.object({
   "clientRatingWeight": zod.number().optional(),
   "punctualityWeight": zod.number().optional(),
   "reliabilityWeight": zod.number().optional(),
-  "gracePeriodMinutes": zod.number().int().optional(),
+  "gracePeriodMinutes": zod.int().optional(),
   "punctualityPenaltyPerInterval": zod.number().optional(),
-  "punctualityIntervalMinutes": zod.number().int().optional(),
-  "reliabilityWindowDays": zod.number().int().optional(),
+  "punctualityIntervalMinutes": zod.int().optional(),
+  "reliabilityWindowDays": zod.int().optional(),
   "noShowPenalty": zod.number().optional(),
   "lateCancellationPenalty": zod.number().optional(),
-  "lateCancellationWindowHours": zod.number().int().optional(),
-  "reliabilityFlagThreshold": zod.number().int().optional(),
-  "defaultSuspensionDays": zod.number().int().optional()
+  "lateCancellationWindowHours": zod.int().optional(),
+  "reliabilityFlagThreshold": zod.int().optional(),
+  "defaultSuspensionDays": zod.int().optional()
 })
 
 export const UpdateRatingConfigResponse = zod.object({
   "clientRatingWeight": zod.number().optional(),
   "punctualityWeight": zod.number().optional(),
   "reliabilityWeight": zod.number().optional(),
-  "gracePeriodMinutes": zod.number().int().optional(),
+  "gracePeriodMinutes": zod.int().optional(),
   "punctualityPenaltyPerInterval": zod.number().optional(),
-  "punctualityIntervalMinutes": zod.number().int().optional(),
-  "reliabilityWindowDays": zod.number().int().optional(),
+  "punctualityIntervalMinutes": zod.int().optional(),
+  "reliabilityWindowDays": zod.int().optional(),
   "noShowPenalty": zod.number().optional(),
   "lateCancellationPenalty": zod.number().optional(),
-  "lateCancellationWindowHours": zod.number().int().optional(),
-  "reliabilityFlagThreshold": zod.number().int().optional(),
-  "defaultSuspensionDays": zod.number().int().optional()
+  "lateCancellationWindowHours": zod.int().optional(),
+  "reliabilityFlagThreshold": zod.int().optional(),
+  "defaultSuspensionDays": zod.int().optional()
 })
 
 
@@ -3229,15 +3806,15 @@ export const GetUsherReliabilityEventsParams = zod.object({
 
 export const GetUsherReliabilityEventsResponse = zod.object({
   "events": zod.array(zod.object({
-  "id": zod.number().int().optional(),
-  "usherId": zod.number().int().optional(),
-  "eventId": zod.number().int().optional(),
+  "id": zod.int().optional(),
+  "usherId": zod.int().optional(),
+  "eventId": zod.int().optional(),
   "type": zod.string().optional(),
   "occurredAt": zod.coerce.date().optional()
 })).optional(),
   "isFlagged": zod.boolean().optional(),
-  "flagThreshold": zod.number().int().optional(),
-  "windowDays": zod.number().int().optional()
+  "flagThreshold": zod.int().optional(),
+  "windowDays": zod.int().optional()
 })
 
 
@@ -3255,9 +3832,9 @@ export const AdminAddManualDeductionBody = zod.object({
 })
 
 export const AdminAddManualDeductionResponse = zod.object({
-  "id": zod.number().int(),
-  "eventAssignmentId": zod.number().int(),
-  "adminId": zod.number().int(),
+  "id": zod.int(),
+  "eventAssignmentId": zod.int(),
+  "adminId": zod.int(),
   "reason": zod.string(),
   "amount": zod.number(),
   "createdAt": zod.coerce.date().optional()

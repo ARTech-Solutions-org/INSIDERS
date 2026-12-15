@@ -14,6 +14,7 @@ import remindersRouter from "./reminders.js";
 import syncRouter from "./sync.js";
 import publicRouter from "./public.js";
 import placesRouter from "./places.js";
+import storageRouter from "./storage.js";
 
 const router: IRouter = Router();
 
@@ -31,6 +32,7 @@ router.use(pushTokensRouter);
 router.use(remindersRouter);
 router.use(syncRouter);
 router.use(placesRouter);
+router.use(storageRouter);
 router.use("/public", publicRouter);
 
 export default router;

@@ -11,6 +11,10 @@ class SSEManager extends EventEmitter {
     });
   }
 
+  closeAll() {
+    for (const client of this.clients) client.end();
+  }
+
   broadcast(event: string, data: any) {
     const message = `event: ${event}\ndata: ${JSON.stringify(data)}\n\n`;
     for (const client of this.clients) {

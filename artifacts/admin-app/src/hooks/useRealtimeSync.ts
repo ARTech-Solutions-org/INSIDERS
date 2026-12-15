@@ -2,48 +2,36 @@ import { useEffect } from "react";
 import { useQueryClient } from "@tanstack/react-query";
 
 const BASE_URL = import.meta.env.VITE_API_URL || "http://localhost:3000";
+const POLL_FOR_UPDATES = import.meta.env.VITE_REALTIME_POLLING === "true";
 
 export function useRealtimeSync() {
   const queryClient = useQueryClient();
 
   useEffect(() => {
-    // Only connect if we have a token, since it's an admin-only endpoint (for now).
-    // Actually the browser sends httpOnly cookies automatically!
-    const eventSource = new EventSource(`${BASE_URL}/api/sync`, {
-      withCredentials: true,
-    });
-
-    eventSource.onopen = () => {
-      console.log("[SSE] Connected to Realtime Sync");
+    const refreshEvents = () => {
+      void queryClient.invalidateQueries({
+        predicate: ({ queryKey: [key] }) =>
+          typeof key === "string" && (key === "/api/events" || key.startsWith("/api/events/")),
+      });
+    };
+    const refreshUshers = () => {
+      void queryClient.invalidateQueries({ queryKey: ["/api/ushers"] });
+    };
+    const refresh = () => {
+      refreshEvents();
+      refreshUshers();
     };
 
-    eventSource.onmessage = (event) => {
-      if (event.data === "connected") return;
+    const eventSource = new EventSource(`${BASE_URL}/api/sync`, { withCredentials: true });
+    eventSource.onopen = refresh;
+    eventSource.addEventListener("EVENT_UPDATED", refreshEvents);
+    eventSource.addEventListener("ASSIGNMENT_CREATED", refreshEvents);
+    eventSource.addEventListener("USHER_UPDATED", refreshUshers);
 
-      try {
-        const data = JSON.parse(event.data);
-        console.log("[SSE] Event received:", data);
-
-        if (data.type === "EVENT_UPDATED" || data.type === "ASSIGNMENT_CREATED") {
-          queryClient.invalidateQueries({ queryKey: ["/events"] });
-        }
-        
-        if (data.type === "USHER_UPDATED") {
-          queryClient.invalidateQueries({ queryKey: ["/ushers"] });
-        }
-      } catch (err) {
-        console.error("[SSE] Failed to parse event:", err);
-      }
-    };
-
-    eventSource.onerror = (err) => {
-      console.error("[SSE] Connection error:", err);
-      // EventSource automatically attempts to reconnect
-    };
-
+    const polling = POLL_FOR_UPDATES ? window.setInterval(refresh, 30000) : undefined;
     return () => {
-      console.log("[SSE] Disconnecting");
       eventSource.close();
+      window.clearInterval(polling);
     };
   }, [queryClient]);
 }

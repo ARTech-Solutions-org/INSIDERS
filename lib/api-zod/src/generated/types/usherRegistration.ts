@@ -4,10 +4,33 @@
  * Api
  * OpenAPI spec version: 1.0.0
  */
+import type { UsherRegistrationBloodType } from './usherRegistrationBloodType';
 import type { UsherRegistrationGender } from './usherRegistrationGender';
 import type { UsherRegistrationPaymentMethod } from './usherRegistrationPaymentMethod';
 
 export interface UsherRegistration {
+  dressSize?: "XXS" | "XS" | "S" | "M" | "L" | "XL" | "XXL" | "3XL" | "4XL";
+  /** @minLength 1 */
+  additionalPhotoKey: string;
+  /**
+     * @minimum 1
+     * @maximum 500
+     */
+  weight?: number | null;
+  bloodType?: UsherRegistrationBloodType;
+  /** @pattern ^\+?[0-9][0-9 ()-]{6,24}$ */
+  sosMobileNumber?: string | null;
+  /**
+     * @minLength 1
+     * @maxLength 255
+     */
+  fullTimeJob?: string | null;
+  carAvailable?: boolean | null;
+  /**
+     * @minLength 1
+     * @maxLength 255
+     */
+  school?: string | null;
   fullName: string;
   fullNameArabic: string;
   gender: UsherRegistrationGender;

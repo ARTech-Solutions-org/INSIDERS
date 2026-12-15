@@ -8,26 +8,7 @@ import { Skeleton } from '@/components/ui/skeleton';
 import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogTrigger } from '@/components/ui/dialog';
 import { Input } from '@/components/ui/input';
 import { toast } from 'sonner';
-
-const uploadToR2 = async (file: File, type: string) => {
-  const baseUrl = import.meta.env.VITE_API_URL?.replace(/\/+$/, '') || '';
-  const res = await fetch(`${baseUrl}/api/uploads/presigned-url`, {
-    method: 'POST',
-    headers: { 'Content-Type': 'application/json' },
-    body: JSON.stringify({ filename: file.name, contentType: file.type, type })
-  });
-  if (!res.ok) throw new Error('Failed to get upload URL');
-  const { url, key } = await res.json();
-  
-  const uploadRes = await fetch(url, {
-    method: 'PUT',
-    headers: { 'Content-Type': file.type },
-    body: file
-  });
-  if (!uploadRes.ok) throw new Error('Failed to upload file');
-  
-  return { url: `${baseUrl}/api/uploads/read?key=${encodeURIComponent(key)}`, key };
-};
+import { uploadToR2, getImageUrl, resolveMediaUrl } from '@/lib/uploads';
 
 export default function Documents() {
   const { data: documents, isLoading } = useListMyDocuments();
@@ -141,12 +122,6 @@ export default function Documents() {
   };
   const safeDocs = Array.isArray(documents) ? documents : [];
 
-  const getImageUrl = (key?: string | null) => {
-    if (!key) return undefined;
-    const baseUrl = import.meta.env.VITE_API_URL?.replace(/\/+$/, '') || '';
-    return `${baseUrl}/api/uploads/read?key=${encodeURIComponent(key)}`;
-  };
-
   return (
     <div className="p-5 flex flex-col h-full relative min-h-screen">
       <div className="flex items-end justify-between pt-2 mb-6 relative z-10 border-b border-border/50 pb-4">
@@ -231,7 +206,7 @@ export default function Documents() {
             </div>
             {profile?.nationalIdDocUrl && (
               <div className="w-full h-40 bg-muted rounded-xl overflow-hidden mt-2 relative">
-                <img src={profile.nationalIdDocKey ? getImageUrl(profile.nationalIdDocKey) : profile.nationalIdDocUrl} alt="ID Front" className="w-full h-full object-cover" />
+                <img src={resolveMediaUrl(profile.nationalIdDocUrl, profile.nationalIdDocKey)} alt="ID Front" className="w-full h-full object-cover" />
               </div>
             )}
           </div>
@@ -259,7 +234,7 @@ export default function Documents() {
             </div>
             {(profile as any)?.nationalIdDocBackUrl && (
               <div className="w-full h-40 bg-muted rounded-xl overflow-hidden mt-2 relative">
-                <img src={(profile as any).nationalIdDocBackKey ? getImageUrl((profile as any).nationalIdDocBackKey) : (profile as any).nationalIdDocBackUrl} alt="ID Back" className="w-full h-full object-cover" />
+                <img src={resolveMediaUrl((profile as any).nationalIdDocBackUrl, (profile as any).nationalIdDocBackKey)} alt="ID Back" className="w-full h-full object-cover" />
               </div>
             )}
           </div>

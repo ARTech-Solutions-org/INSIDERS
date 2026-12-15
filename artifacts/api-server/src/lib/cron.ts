@@ -1,44 +1,45 @@
-import { db, eventsTable, eventAssignmentsTable, deductionRulesTable, assignmentDeductionsTable, balanceTransactionsTable, ushersTable, reliabilityEventsTable } from "@workspace/db";
-import { eq, lt, inArray, sql, and, ne } from "drizzle-orm";
+import { db, eventsTable } from "@workspace/db";
+import { and, lt, ne } from "drizzle-orm";
 import { logger } from "./logger.js";
 import { processEventCompletion } from "./event-processor.js";
 
-// Complete expired events every 5 minutes
 export function startCronJobs() {
   logger.info("Starting background cron jobs");
+  let running: Promise<void> | undefined;
 
-  setInterval(async () => {
-    try {
-      await processExpiredEvents();
-    } catch (err) {
-      logger.error({ err }, "Error in processExpiredEvents cron job");
-    }
-  }, 5 * 60 * 1000); // 5 minutes
+  const timer = setInterval(() => {
+    if (running) return;
+    running = processExpiredEvents()
+      .then(() => undefined)
+      .catch((err) => logger.error({ err }, "Event completion job failed"))
+      .finally(() => { running = undefined; });
+  }, 5 * 60 * 1000);
+
+  return async () => {
+    clearInterval(timer);
+    await running;
+  };
 }
 
-async function processExpiredEvents() {
-  const now = new Date();
-  
-  // Find events where endTime < now and status is not completed/cancelled
-  const expiredEvents = await db.select()
+export async function processExpiredEvents(): Promise<boolean> {
+  const cutoff = new Date();
+  const expiredEvents = await db.select({ id: eventsTable.id })
     .from(eventsTable)
-    .where(
-      and(
-        lt(eventsTable.endTime, now),
-        ne(eventsTable.status, "completed"),
-        ne(eventsTable.status, "cancelled")
-      )
-    );
+    .where(and(
+      lt(eventsTable.endTime, cutoff),
+      ne(eventsTable.status, "completed"),
+      ne(eventsTable.status, "cancelled"),
+    ))
+    .orderBy(eventsTable.id);
 
-  if (expiredEvents.length === 0) return;
-
-  logger.info(`Found ${expiredEvents.length} expired events to complete`);
-
+  let succeeded = true;
   for (const event of expiredEvents) {
     try {
-      await processEventCompletion(event.id);
+      await processEventCompletion(event.id, cutoff);
     } catch (err) {
+      succeeded = false;
       logger.error({ err, eventId: event.id }, "Failed to auto-complete event");
     }
   }
+  return succeeded;
 }

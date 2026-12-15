@@ -1,0 +1,33 @@
+name: Verify Hostinger builds
+
+on:
+  pull_request:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  verify:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    env:
+      VITE_API_URL: https://api.example.test
+      VITE_REALTIME_POLLING: "true"
+    steps:
+      - uses: actions/checkout@v4
+      - uses: pnpm/action-setup@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: "22"
+          cache: pnpm
+      - run: pnpm install --frozen-lockfile
+      - run: pnpm run build
+      - run: node artifacts/api-server/scripts/smoke-hostinger.mjs
+      - run: pnpm --filter @workspace/api-server run vercel-build
+      - name: Check frontend output
+        run: |
+          test -f artifacts/admin-app/dist/public/index.html
+          test -f artifacts/ushers-app/dist/public/index.html
+          test -f artifacts/ushers-app/dist/public/sw.js
+          test -f artifacts/ushers-app/dist/public/manifest.json

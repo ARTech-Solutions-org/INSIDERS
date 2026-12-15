@@ -57,9 +57,16 @@ export interface PushPayload {
  * Sends a push notification to all registered FCM tokens for a given usher.
  * Invalid / expired tokens are automatically removed from the database.
  */
-export async function sendPushToUsher(usherId: number, payload: PushPayload): Promise<void> {
+export async function sendPushToUsher(
+  usherId: number,
+  payload: PushPayload,
+  { retryOnFailure = false } = {},
+): Promise<void> {
   const messaging = getFirebaseMessaging();
-  if (!messaging) return;
+  if (!messaging) {
+    if (retryOnFailure) throw new Error("FCM is unavailable");
+    return;
+  }
 
   // Fetch all stored tokens for this usher
   const rows = await db
@@ -72,7 +79,6 @@ export async function sendPushToUsher(usherId: number, payload: PushPayload): Pr
   const tokens = rows.map((r) => r.token);
 
   try {
-    const baseUrl = process.env.FRONTEND_URL || "https://insider-mu.vercel.app";
     // Target link is handled entirely by the frontend sw.js via notificationclick.
     // We send data so the frontend knows where to navigate.
     
@@ -102,7 +108,11 @@ export async function sendPushToUsher(usherId: number, payload: PushPayload): Pr
     if (invalidIds.length > 0) {
       await db.delete(usherPushTokensTable).where(inArray(usherPushTokensTable.id, invalidIds));
     }
+    if (retryOnFailure && response.failureCount > invalidIds.length) {
+      throw new Error("FCM delivery failed for one or more registered devices");
+    }
   } catch (err) {
+    if (retryOnFailure) throw err;
     console.error("[FCM] sendEachForMulticast error:", err);
   }
 }

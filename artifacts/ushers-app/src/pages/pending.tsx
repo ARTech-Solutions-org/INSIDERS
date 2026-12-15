@@ -1,3 +1,4 @@
+import { CompletePersonalDetails } from '@/components/complete-personal-details';
 import React from 'react';
 import { useLocation } from 'wouter';
 import { Button } from '@/components/ui/button';
@@ -52,6 +53,8 @@ export default function Pending() {
         <p className="text-muted-foreground mb-8 text-sm leading-relaxed border-y border-border/50 py-4">
           Your application is currently under review by our team. We'll be in touch soon once your account is verified.
         </p>
+
+        {user?.type === "usher" && <div className="mb-8"><CompletePersonalDetails /></div>}
 
         <div className="bg-card p-5 border border-border rounded-2xl mb-8 shadow-sm">
           <p className="text-sm font-bold uppercase tracking-widest">NEED HELP?</p>
