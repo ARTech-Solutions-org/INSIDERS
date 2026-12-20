@@ -4,7 +4,7 @@ import bcrypt from "bcryptjs";
 import { db, ushersTable, adminsTable, usherDocumentsTable, eventAssignmentsTable } from "@workspace/db";
 import { and, eq, or } from "drizzle-orm";
 import { signToken, verifyToken } from "../lib/auth.js";
-import { requireAuth } from "../middleware/auth.js";
+import { requireAdmin, requireAuth } from "../middleware/auth.js";
 import { r2Client, R2_BUCKET_NAME } from "../lib/r2.js";
 import { PutObjectCommand, GetObjectCommand } from "@aws-sdk/client-s3";
 import { getSignedUrl } from "@aws-sdk/s3-request-presigner";
@@ -99,6 +99,46 @@ router.get("/uploads/read", requireAuth, async (req, res) => {
   const command = new GetObjectCommand({ Bucket: R2_BUCKET_NAME, Key: key });
   const url = await getSignedUrl(r2Client, command, { expiresIn: 60 });
   res.redirect(url);
+});
+
+// PDF generation fetches profile photos with the admin's Bearer token. Browser
+// image elements cannot attach that token to the protected /uploads/read URL.
+router.get("/uploads/admin-profile-photo", requireAdmin, async (req, res) => {
+  res.set({ "Cache-Control": "private, no-store", "X-Content-Type-Options": "nosniff" });
+  const key = req.query.key;
+  if (typeof key !== "string" || !isProfilePhotoKey(key)) {
+    res.status(400).json({ error: "Invalid profile photo key" });
+    return;
+  }
+
+  const [usher] = await db.select({ id: ushersTable.id }).from(ushersTable)
+    .where(eq(ushersTable.profilePhotoKey, key)).limit(1);
+  if (!usher) {
+    res.status(404).json({ error: "Profile photo not found" });
+    return;
+  }
+
+  try {
+    const object = await r2Client.send(new GetObjectCommand({ Bucket: R2_BUCKET_NAME, Key: key }));
+    if (!object.Body || !object.ContentType?.startsWith("image/")) {
+      res.status(415).json({ error: "Invalid profile photo" });
+      return;
+    }
+    const chunks: Uint8Array[] = [];
+    let size = 0;
+    for await (const chunk of object.Body as AsyncIterable<Uint8Array>) {
+      size += chunk.length;
+      if (size > 10 * 1024 * 1024) {
+        res.status(413).json({ error: "Profile photo is too large" });
+        return;
+      }
+      chunks.push(chunk);
+    }
+    res.type(object.ContentType).send(Buffer.concat(chunks));
+  } catch (error) {
+    console.error("[Admin Profile Photo Error]", error);
+    res.status(502).json({ error: "Could not load profile photo" });
+  }
 });
 
 // POST /auth/usher/register
