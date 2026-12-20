@@ -86,6 +86,7 @@ import {
 import { format } from "date-fns";
 import { useToast } from "@/hooks/use-toast";
 import { LocationPicker } from "@/components/ui/location-picker";
+import { getAuthToken } from "@/lib/auth";
 
 function AssignmentPayInput({ assignment, updateAssignment, eventId }: { assignment: any, updateAssignment: any, eventId: number }) {
   const [val, setVal] = useState(assignment.overriddenPay ?? "");
@@ -129,6 +130,27 @@ const getImageUrl = (key?: string | null) => {
   const baseUrl = import.meta.env.VITE_API_URL?.replace(/\/+$/, '') || '';
   return `${baseUrl}/api/uploads/read?key=${encodeURIComponent(key)}`;
 };
+
+const emptyPdfPhoto = "data:image/gif;base64,R0lGODlhAQABAAD/ACwAAAAAAQABAAACADs=";
+
+async function readPhotoForPDF(key: string): Promise<string> {
+  const token = getAuthToken();
+  if (!token) throw new Error("Your admin session has expired. Please sign in again.");
+  const baseUrl = import.meta.env.VITE_API_URL?.replace(/\/+$/, '') || '';
+  const response = await fetch(`${baseUrl}/api/uploads/admin-profile-photo?key=${encodeURIComponent(key)}`, {
+    headers: { Authorization: `Bearer ${token}` },
+    credentials: 'omit',
+  });
+  if (!response.ok) throw new Error(`Could not load a staff photo (HTTP ${response.status}).`);
+  const photo = await response.blob();
+  if (!photo.type.startsWith('image/')) throw new Error('A staff photo has an invalid format.');
+  return new Promise<string>((resolve, reject) => {
+    const reader = new FileReader();
+    reader.onload = () => resolve(reader.result as string);
+    reader.onerror = () => reject(new Error('Could not read a staff photo.'));
+    reader.readAsDataURL(photo);
+  });
+}
 
 export default function EventDetails() {
   const [, params] = useRoute("/events/:id");
@@ -557,10 +579,20 @@ export default function EventDetails() {
         const handleExportPDF = async () => {
     if (!pdfRef.current) return;
     setIsExportingPDF(true);
+    const element = pdfRef.current;
+    const photos = Array.from(element.querySelectorAll<HTMLImageElement>('img[data-profile-photo-key]'));
     try {
-      const element = pdfRef.current;
       const { toPng } = await import('html-to-image');
       const { jsPDF } = await import('jspdf');
+
+      // Inline authenticated photos before html-to-image snapshots the template.
+      // Its own image requests cannot send the admin's Bearer token.
+      for (const photo of photos) {
+        const key = photo.dataset.profilePhotoKey;
+        if (!key) continue;
+        photo.src = await readPhotoForPDF(key);
+        await photo.decode();
+      }
 
       // html-to-image works natively with oklch and modern CSS
       const dataUrl = await toPng(element, { quality: 1, pixelRatio: 2.5 });
@@ -595,6 +627,7 @@ export default function EventDetails() {
       console.error(error);
       toast({ title: "Export failed", description: String(error?.message || error), variant: "destructive" });
     } finally {
+      for (const photo of photos) photo.src = emptyPdfPhoto;
       setIsExportingPDF(false);
     }
   };
@@ -2303,7 +2336,7 @@ export default function EventDetails() {
                   <tr key={assignment.id} className="border-b border-gray-300" style={{ pageBreakInside: 'avoid' }}>
                     <td className="p-2 border border-gray-300 text-center align-middle">
                       {photoUrl ? (
-                        <img src={photoUrl} className="w-36 h-36 rounded-2xl object-cover object-top mx-auto shadow-sm" crossOrigin="anonymous" alt="Photo" />
+                        <img src={usher?.profilePhotoKey ? emptyPdfPhoto : photoUrl} data-profile-photo-key={usher?.profilePhotoKey || undefined} className="w-36 h-36 rounded-2xl object-cover object-top mx-auto shadow-sm" alt="Photo" />
                       ) : (
                         <div className="w-36 h-36 rounded-2xl bg-gray-200 mx-auto" />
                       )}
