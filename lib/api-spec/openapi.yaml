@@ -214,6 +214,35 @@ paths:
             application/json:
               schema:
                 $ref: '#/components/schemas/UsherProfile'
+  /ushers/{id}/reset-password:
+    post:
+      operationId: resetUsherPassword
+      summary: Reset an usher password (admin)
+      parameters:
+      - name: id
+        in: path
+        required: true
+        schema:
+          type: integer
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/ResetUsherPasswordInput'
+      responses:
+        '200':
+          description: Password reset successfully
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ResetUsherPasswordResult'
+        '400':
+          description: Validation error
+        '403':
+          description: Forbidden
+        '404':
+          description: Usher not found
   /ushers/me/documents:
     get:
       operationId: listMyDocuments
@@ -1927,6 +1956,25 @@ components:
           type: string
           format: email
         password:
+          type: string
+    ResetUsherPasswordInput:
+      type: object
+      required:
+      - newPassword
+      properties:
+        newPassword:
+          type: string
+          minLength: 8
+          maxLength: 128
+    ResetUsherPasswordResult:
+      type: object
+      required:
+      - success
+      - message
+      properties:
+        success:
+          type: boolean
+        message:
           type: string
     UsherRegistration:
       type: object

@@ -85,6 +85,8 @@ import type {
   RatingInput,
   ReliabilityEventsResult,
   RequestPayoutInput,
+  ResetUsherPasswordInput,
+  ResetUsherPasswordResult,
   SmartAssignFilters,
   SubmitPublicEventFeedback200,
   TransactionInput,
@@ -1022,6 +1024,78 @@ export const useUpdateUsherStatus = <TError = ErrorType<unknown>,
         TContext
       > => {
       return useMutation(getUpdateUsherStatusMutationOptions(options));
+    }
+
+export const getResetUsherPasswordUrl = (id: number,) => {
+
+
+
+
+  return `/api/ushers/${id}/reset-password`
+}
+
+/**
+ * @summary Reset an usher password (admin)
+ */
+export const resetUsherPassword = async (id: number,
+    resetUsherPasswordInput: ResetUsherPasswordInput, options?: Parameters<typeof customFetch>[1]): Promise<ResetUsherPasswordResult> => {
+
+  return customFetch<ResetUsherPasswordResult>(getResetUsherPasswordUrl(id),
+  {
+    ...options,
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json', ...options?.headers },
+    body: JSON.stringify(resetUsherPasswordInput)
+  }
+);}
+
+
+
+
+
+export const getResetUsherPasswordMutationOptions = <TError = ErrorType<void>,
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof resetUsherPassword>>, TError,{id: number;data: BodyType<ResetUsherPasswordInput>}, TContext>, request?: SecondParameter<typeof customFetch>}
+): UseMutationOptions<Awaited<ReturnType<typeof resetUsherPassword>>, TError,{id: number;data: BodyType<ResetUsherPasswordInput>}, TContext> => {
+
+const mutationKey = ['resetUsherPassword'];
+const {mutation: mutationOptions, request: requestOptions} = options ?
+      options.mutation && 'mutationKey' in options.mutation && options.mutation.mutationKey ?
+      options
+      : {...options, mutation: {...options.mutation, mutationKey}}
+      : {mutation: { mutationKey, }, request: undefined};
+
+
+
+
+      const mutationFn: MutationFunction<Awaited<ReturnType<typeof resetUsherPassword>>, {id: number;data: BodyType<ResetUsherPasswordInput>}> = (props) => {
+          const {id,data} = props ?? {};
+
+          return  resetUsherPassword(id,data,requestOptions)
+        }
+
+
+
+
+
+
+  return  { mutationFn, ...mutationOptions }}
+
+    export type ResetUsherPasswordMutationResult = NonNullable<Awaited<ReturnType<typeof resetUsherPassword>>>
+    export type ResetUsherPasswordMutationBody = BodyType<ResetUsherPasswordInput>
+    export type ResetUsherPasswordMutationError = ErrorType<void>
+
+    /**
+ * @summary Reset an usher password (admin)
+ */
+export const useResetUsherPassword = <TError = ErrorType<void>,
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof resetUsherPassword>>, TError,{id: number;data: BodyType<ResetUsherPasswordInput>}, TContext>, request?: SecondParameter<typeof customFetch>}
+ ): UseMutationResult<
+        Awaited<ReturnType<typeof resetUsherPassword>>,
+        TError,
+        {id: number;data: BodyType<ResetUsherPasswordInput>},
+        TContext
+      > => {
+      return useMutation(getResetUsherPasswordMutationOptions(options));
     }
 
 export const getListMyDocumentsUrl = () => {

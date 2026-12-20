@@ -14,7 +14,7 @@ import { Input } from "@/components/ui/input";
 import { Button } from "@/components/ui/button";
 import { Badge } from "@/components/ui/badge";
 import { UsherPhotoPreview } from "@/components/usher-photo-preview";
-import { Search, MoreVertical, Eye, CheckCircle, XCircle, Download, Star, Trash2 } from "lucide-react";
+import { Search, MoreVertical, Eye, CheckCircle, XCircle, Download, Star, Trash2, KeyRound } from "lucide-react";
 import {
   DropdownMenu,
   DropdownMenuContent,
@@ -37,6 +37,7 @@ import { Tooltip, TooltipContent, TooltipTrigger, TooltipProvider } from "@/comp
 import { format } from "date-fns";
 import { useToast } from "@/hooks/use-toast";
 import { getAuthToken } from "@/lib/auth";
+import { ResetUsherPasswordDialog, type ResetPasswordTarget } from "@/components/ResetUsherPasswordDialog";
 
 const getImageUrl = (key?: string | null) => {
   if (!key) return undefined;
@@ -48,6 +49,7 @@ export default function Ushers() {
   const [search, setSearch] = useState("");
   const [status, setStatus] = useState<string>("");
   const [usherToDelete, setUsherToDelete] = useState<{ id: number; fullName: string; email: string } | null>(null);
+  const [usherToResetPassword, setUsherToResetPassword] = useState<ResetPasswordTarget | null>(null);
   const [isDeleting, setIsDeleting] = useState(false);
   const { toast } = useToast();
   const { data: me } = useGetMe();
@@ -283,6 +285,19 @@ export default function Ushers() {
                               View Details
                             </DropdownMenuItem>
                           </Link>
+                          <DropdownMenuItem
+                            className="cursor-pointer"
+                            onClick={() =>
+                              setUsherToResetPassword({
+                                id: usher.id,
+                                fullName: usher.fullName,
+                                email: usher.email,
+                              })
+                            }
+                          >
+                            <KeyRound className="w-4 h-4 mr-2" />
+                            Reset Password
+                          </DropdownMenuItem>
                           <DropdownMenuSeparator />
                           {usher.status === 'pending' && (
                             <>
@@ -369,6 +384,14 @@ export default function Ushers() {
           </AlertDialogFooter>
         </AlertDialogContent>
       </AlertDialog>
+
+      <ResetUsherPasswordDialog
+        usher={usherToResetPassword}
+        open={!!usherToResetPassword}
+        onOpenChange={(open) => {
+          if (!open) setUsherToResetPassword(null);
+        }}
+      />
     </div>
   );
 }

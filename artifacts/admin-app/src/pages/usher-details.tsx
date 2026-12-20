@@ -38,7 +38,8 @@ import {
   Banknote,
   Ruler,
   Shirt,
-  Trash2
+  Trash2,
+  KeyRound
 } from "lucide-react";
 import {
   AlertDialog,
@@ -58,6 +59,7 @@ import { UsherPhotoPreview } from "@/components/usher-photo-preview";
 import { Skeleton } from "@/components/ui/skeleton";
 import { useToast } from "@/hooks/use-toast";
 import { InstaPayModal } from "@/components/ui/instapay-modal";
+import { ResetUsherPasswordDialog } from "@/components/ResetUsherPasswordDialog";
 
 const getImageUrl = (key?: string | null) => {
   if (!key) return undefined;
@@ -121,6 +123,7 @@ export default function UsherDetails() {
   const [isInstaPayModalOpen, setIsInstaPayModalOpen] = useState(false);
   const [suspendDialogOpen, setSuspendDialogOpen] = useState(false);
   const [suspendUntilDate, setSuspendUntilDate] = useState("");
+  const [resetPasswordOpen, setResetPasswordOpen] = useState(false);
   const [isDeleting, setIsDeleting] = useState(false);
   const { data: me } = useGetMe();
   const isSuper = me?.type === "admin" && me?.role === "super_admin";
@@ -306,6 +309,15 @@ export default function UsherDetails() {
 
         {/* Action Controls */}
         <div className="flex items-center gap-2">
+          <Button
+            size="sm"
+            variant="outline"
+            disabled={isUpdating || isDeleting}
+            onClick={() => setResetPasswordOpen(true)}
+          >
+            <KeyRound className="w-4 h-4 mr-1" />
+            Reset Password
+          </Button>
           {usher.status === "pending" && (
             <>
               <Button 
@@ -1001,6 +1013,13 @@ export default function UsherDetails() {
             </div>
           </div>
         </div>
+      )}
+      {usher && (
+        <ResetUsherPasswordDialog
+          usher={{ id: usher.id, fullName: usher.fullName, email: usher.email }}
+          open={resetPasswordOpen}
+          onOpenChange={setResetPasswordOpen}
+        />
       )}
     </div>
   );

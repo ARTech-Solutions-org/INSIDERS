@@ -5,11 +5,12 @@
  * OpenAPI spec version: 1.0.0
  */
 import type { UsherRegistrationBloodType } from './usherRegistrationBloodType';
+import type { UsherRegistrationDressSize } from './usherRegistrationDressSize';
 import type { UsherRegistrationGender } from './usherRegistrationGender';
 import type { UsherRegistrationPaymentMethod } from './usherRegistrationPaymentMethod';
 
 export interface UsherRegistration {
-  dressSize?: "XXS" | "XS" | "S" | "M" | "L" | "XL" | "XXL" | "3XL" | "4XL";
+  dressSize?: UsherRegistrationDressSize;
   /** @minLength 1 */
   additionalPhotoKey: string;
   /**
