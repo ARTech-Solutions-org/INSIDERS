@@ -29,7 +29,7 @@ export const registerUsherBodySchoolMax = 255;
 
 
 export const RegisterUsherBody = zod.object({
-  "dressSize": zod.enum(["XXS", "XS", "S", "M", "L", "XL", "XXL", "3XL", "4XL"]).optional(),
+  "dressSize": zod.enum(['XXS', 'XS', 'S', 'M', 'L', 'XL', 'XXL', '3XL', '4XL']).optional(),
   "additionalPhotoKey": zod.string().min(1),
   "weight": zod.number().min(1).max(registerUsherBodyWeightMax).nullish(),
   "bloodType": zod.enum(['A+', 'A-', 'B+', 'B-', 'AB+', 'AB-', 'O+', 'O-', 'unknown']).nullish(),
@@ -738,6 +738,28 @@ export const UpdateUsherStatusResponse = zod.object({
   "reliabilityScore": zod.number().nullish(),
   "lastRatingRecalcAt": zod.coerce.date().nullish(),
   "suspendedUntil": zod.coerce.date().nullish()
+})
+
+
+/**
+ * @summary Reset an usher password (admin)
+ */
+export const ResetUsherPasswordParams = zod.object({
+  "id": zod.coerce.number().int()
+})
+
+export const resetUsherPasswordBodyNewPasswordMin = 8;
+export const resetUsherPasswordBodyNewPasswordMax = 128;
+
+
+
+export const ResetUsherPasswordBody = zod.object({
+  "newPassword": zod.string().min(resetUsherPasswordBodyNewPasswordMin).max(resetUsherPasswordBodyNewPasswordMax)
+})
+
+export const ResetUsherPasswordResponse = zod.object({
+  "success": zod.boolean(),
+  "message": zod.string()
 })
 
 

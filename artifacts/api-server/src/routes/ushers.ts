@@ -15,6 +15,7 @@ import { sseManager } from "../lib/sse.js";
 import {
   UpdateMyUsherProfileBody,
   UpdateUsherStatusBody,
+  ResetUsherPasswordBody,
   AddMyDocumentBody,
   AddMySkillBody,
   SetMyAvailabilityBody,
@@ -359,6 +360,52 @@ router.patch("/ushers/:id/status", requireAdmin, async (req, res) => {
     else if (err.message === "Conflict") res.status(409).json({ error: "This record was just changed by someone else, please refresh" });
     else res.status(500).json({ error: "Internal server error" });
   }
+});
+
+// POST /ushers/:id/reset-password - admin
+router.post("/ushers/:id/reset-password", requireAdmin, async (req, res) => {
+  const usherId = parseInt(req.params.id as string, 10);
+  if (!Number.isSafeInteger(usherId) || usherId < 1) {
+    res.status(400).json({ error: "Invalid usher ID" });
+    return;
+  }
+
+  const parsed = ResetUsherPasswordBody.safeParse(req.body);
+  if (!parsed.success) {
+    res.status(400).json({
+      error: "Password must be between 8 and 128 characters.",
+      fieldErrors: parsed.error.flatten().fieldErrors,
+    });
+    return;
+  }
+
+  const [existing] = await db
+    .select({ id: ushersTable.id, fullName: ushersTable.fullName, email: ushersTable.email })
+    .from(ushersTable)
+    .where(eq(ushersTable.id, usherId));
+
+  if (!existing) {
+    res.status(404).json({ error: "Usher not found" });
+    return;
+  }
+
+  const passwordHash = await bcrypt.hash(parsed.data.newPassword, 10);
+
+  await db
+    .update(ushersTable)
+    .set({ passwordHash, version: sql`${ushersTable.version} + 1` })
+    .where(eq(ushersTable.id, usherId));
+
+  await audit(
+    req,
+    "RESET_USHER_PASSWORD",
+    "ushers",
+    existing.id,
+    { message: `Reset password for usher ${existing.fullName} (${existing.email})` },
+    existing.fullName,
+  );
+
+  res.json({ success: true, message: "Password reset successfully" });
 });
 
 // GET /ushers/me/documents

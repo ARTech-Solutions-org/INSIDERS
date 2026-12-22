@@ -81,6 +81,34 @@ export interface LoginInput {
   password: string;
 }
 
+export interface ResetUsherPasswordInput {
+  /**
+     * @minLength 8
+     * @maxLength 128
+     */
+  newPassword: string;
+}
+
+export interface ResetUsherPasswordResult {
+  success: boolean;
+  message: string;
+}
+
+export type UsherRegistrationDressSize = typeof UsherRegistrationDressSize[keyof typeof UsherRegistrationDressSize];
+
+
+export const UsherRegistrationDressSize = {
+  XXS: 'XXS',
+  XS: 'XS',
+  S: 'S',
+  M: 'M',
+  L: 'L',
+  XL: 'XL',
+  XXL: 'XXL',
+  '3XL': '3XL',
+  '4XL': '4XL',
+} as const;
+
 export type UsherRegistrationBloodType = typeof UsherRegistrationBloodType[keyof typeof UsherRegistrationBloodType] | null;
 
 
@@ -113,7 +141,8 @@ export const UsherRegistrationPaymentMethod = {
 } as const;
 
 export interface UsherRegistration {
-  dressSize?: "XXS" | "XS" | "S" | "M" | "L" | "XL" | "XXL" | "3XL" | "4XL";
+  dressSize?: UsherRegistrationDressSize;
+  /** @minLength 1 */
   additionalPhotoKey: string;
   /**
      * @minimum 1
@@ -308,6 +337,7 @@ export const UsherUpdateBloodType = {
 } as const;
 
 export interface UsherUpdate {
+  /** @minLength 1 */
   additionalPhotoKey?: string;
   /**
      * @minLength 1
